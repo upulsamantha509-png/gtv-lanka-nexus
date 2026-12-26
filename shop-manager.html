@@ -381,6 +381,10 @@
             <img id="pBannerPreview" alt="Banner Preview" style="display:none; width:100%; max-height:130px; object-fit:cover; border-radius:10px; border:1px solid var(--border); margin-top:6px;" />
           </div>
           <div class="field full">
+            <label>Live Preview / GitHub Pages URL (Priority for Preview ↗)</label>
+            <input type="url" id="pPreviewUrl" placeholder="https://username.github.io/repo/lumiere_unified_preview.html" />
+          </div>
+          <div class="field full">
             <label>Product HTML File / Details Page URL</label>
             <div style="display:flex; gap:8px; align-items:center;">
               <input type="text" id="pHtmlUrl" placeholder="e.g. index.html or /products/nexus.html" style="flex:1;" />
@@ -625,6 +629,16 @@
         card.appendChild(title);
         card.appendChild(sub);
 
+        const previewUrl = String(p.previewUrl || "").trim();
+        if (/^https?:\/\//i.test(previewUrl)) {
+          const prevTag = document.createElement("a");
+          prevTag.className = "card-html-link";
+          prevTag.href = previewUrl;
+          prevTag.target = "_blank";
+          prevTag.rel = "noopener noreferrer";
+          prevTag.textContent = "🌐 Live Preview ↗";
+          card.appendChild(prevTag);
+        }
         if (p.htmlUrl) {
           const rawUrl = String(p.htmlUrl).trim();
           const resolvedUrl = (/^(https?:\/\/|\/|cpanel-store-backend\/)/i.test(rawUrl))
@@ -760,6 +774,7 @@
         discountPct: Math.max(0, Math.min(90, Math.round(Number(document.getElementById("pDiscount").value) || 0))),
         active: document.getElementById("pActive").value !== "false",
         banner: document.getElementById("pBanner").value.trim(),
+        previewUrl: document.getElementById("pPreviewUrl").value.trim(),
         htmlUrl: document.getElementById("pHtmlUrl").value.trim()
       };
       if (!item.system || !item.name) return;
@@ -768,6 +783,14 @@
         await saveHtmlPreviewBlob(`${item.system}_${item.module}`, stagedHtmlContent);
         if (item.htmlUrl) await saveHtmlPreviewBlob(item.htmlUrl, stagedHtmlContent);
         stagedHtmlContent = null;
+      } else if (/^https?:\/\//i.test(item.previewUrl || item.htmlUrl)) {
+        // Clear stale local HTML blob if switching to a live URL
+        try {
+          const db = await openHtmlPreviewDB();
+          const tx = db.transaction(HTML_PREVIEW_STORE, "readwrite");
+          tx.objectStore(HTML_PREVIEW_STORE).delete(`${item.system}_${item.module}`);
+          db.close();
+        } catch (err) {}
       }
 
       const products = getProducts();
@@ -798,6 +821,7 @@
       document.getElementById("pDiscount").value = p.discountPct || 0;
       document.getElementById("pActive").value = p.active === false ? "false" : "true";
       document.getElementById("pBanner").value = p.banner || "";
+      document.getElementById("pPreviewUrl").value = p.previewUrl || "";
       document.getElementById("pHtmlUrl").value = p.htmlUrl || "";
       previewBanner(p.banner || "");
       document.getElementById("productModal").classList.add("show");
