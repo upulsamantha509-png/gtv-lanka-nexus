@@ -2453,7 +2453,8 @@
   const nsSafeUrl = url => {
     const raw = String(url || "").trim();
     if (!raw) return "";
-    if (/^(https?:\/\/|\/|assets\/|data:image\/|[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)*\.html?(?:[?#].*)?$)/i.test(raw)) return nsEsc(raw);
+    if (/^(https?:\/\/|\/|assets\/|data:image\/)/i.test(raw)) return nsEsc(raw);
+    if (/^[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)*\/?(?:\?[a-z0-9_=&%-]*)?(?:#[a-z0-9_-]*)?$/i.test(raw)) return nsEsc(raw);
     if (/^cpanel-store-backend\/public\//i.test(raw)) return nsEsc(raw.replace(/^cpanel-store-backend\/public\//i, ""));
     return "";
   };
@@ -2551,15 +2552,24 @@
   function nsOpenPreview(idx, ev) {
     const p = NS_PRODUCTS[idx];
     if (!p) return true;
-    const rawUrl = String(p.previewUrl || p.htmlUrl || "").trim();
-    if (!rawUrl) return false;
+    const liveUrl = String(p.previewUrl || "").trim();
+    const rawUrl = String(p.htmlUrl || "").trim();
+    const chosenUrl = liveUrl || rawUrl;
+    if (!chosenUrl) {
+      if (ev) ev.preventDefault();
+      return false;
+    }
+    // Let native <a href target="_blank" rel="noopener noreferrer"> open http(s) URLs directly
+    if (/^https?:\/\//i.test(chosenUrl)) {
+      return true;
+    }
     if (ev) ev.preventDefault();
     const win = window.open("about:blank", "_blank");
     (async () => {
-      const stored = (await nsGetHtmlFromIndexedDB(`${p.system}_${p.module}`)) || (await nsGetHtmlFromIndexedDB(rawUrl));
+      const stored = (await nsGetHtmlFromIndexedDB(rawUrl)) || (await nsGetHtmlFromIndexedDB(`${p.system}_${p.module}`));
       const targetUrl = stored
         ? URL.createObjectURL(new Blob([stored], { type: "text/html" }))
-        : rawUrl;
+        : chosenUrl;
       if (win && !win.closed) {
         win.location.replace(targetUrl);
       } else {
