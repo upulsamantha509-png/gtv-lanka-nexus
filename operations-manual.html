@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTV Lanka Digital Software Solutions — Operations Manual &amp; SOPs</title>
+  <style>
+    :root {
+      --bg: #0E0F12;
+      --surface: #17191E;
+      --surface-soft: #1F2229;
+      --border: #2C303A;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --gold: #E5B84B;
+      --gold-dark: #C89B2E;
+      --green: #22C55E;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --rose: #FB7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 86px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #08090B;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-size: 17px; font-weight: 800; letter-spacing: 0.06em; color: var(--gold); }
+    .brand span { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .hdr-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+    .btn.gold { background: var(--gold); color: #111111; border-color: var(--gold); }
+    .layout {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.toc { position: static !important; }
+    }
+    aside.toc {
+      position: sticky;
+      top: 82px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    aside.toc h2 {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    aside.toc a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      margin-bottom: 2px;
+    }
+    aside.toc a:hover { background: var(--surface-soft); color: var(--gold); }
+    main { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    h1 { font-size: 24px; line-height: 1.25; color: #FFFFFF; }
+    h2 { font-size: 18px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); color: #FFFFFF; }
+    h3 { font-size: 14px; font-weight: 700; margin: 12px 0 6px; color: var(--gold); }
+    p, li { font-size: 13.5px; color: var(--muted); }
+    p { margin-bottom: 8px; }
+    ul, ol { padding-left: 20px; margin-bottom: 8px; }
+    li { margin-bottom: 6px; }
+    strong { color: var(--text); }
+    code {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #0A0B0D;
+      color: var(--gold);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      margin-right: 6px;
+    }
+    .warn-box {
+      background: var(--rose-bg);
+      border-left: 4px solid var(--rose);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #FECDD3;
+      margin-top: 10px;
+    }
+    @media print {
+      body { background: #FFFFFF; color: #111111; }
+      header, aside.toc { display: none; }
+      .layout { grid-template-columns: 1fr; margin: 0; padding: 0; }
+      .card { background: #FFFFFF; border-color: #CCCCCC; break-inside: avoid; }
+      h1, h2, h3, strong { color: #111111; }
+      p, li { color: #333333; }
+      code { background: #F3F4F6; color: #111111; border-color: #DDDDDD; }
+      .pill { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+      .warn-box { background: #FFF1F2; color: #9F1239; border-left-color: #E11D48; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      GTV LANKA DIGITAL SOFTWARE SOLUTIONS — OPERATIONS MANUAL
+      <span>A Sub-Unit of GTV Lanka Private Limited • ECDSA P-256 Multi-System Licensing &amp; Verification SOPs</span>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <a class="btn gold" href="license-generator.html">← Back to License Studio</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h2>Table of Contents</h2>
+      <a href="#sec-1">1. Architecture &amp; Security Rules</a>
+      <a href="#sec-2">2. SOP 1: Master Keypair Setup</a>
+      <a href="#sec-3">3. SOP 2: Issuing Signed Keys</a>
+      <a href="#sec-4">4. SOP 3: Integrating Client Verifier</a>
+      <a href="#sec-5">5. SOP 4: Testing &amp; CSV Audits</a>
+      <a href="#sec-6">6. Pre-Delivery Checklist</a>
+    </aside>
+
+    <main>
+      <section class="card">
+        <h1>GTV Lanka Digital Software Solutions — Comprehensive Operations Manual</h1>
+        <p style="margin-top:6px;">Standard Operating Procedures for generating, signing, distributing, and verifying domain-bound ECDSA P-256 license keys across all GTV Lanka Private Limited (GTV Lanka Digital Software Solutions) software systems.</p>
+        <div style="margin-top:10px;">
+          <span class="pill">Algorithm: ECDSA P-256 (SHA-256)</span>
+          <span class="pill">Offline-Capable Verification</span>
+          <span class="pill">Multi-System: LUM-V3 • FFL-V1 • WA-AUTO</span>
+        </div>
+      </section>
+
+      <section id="sec-1" class="card">
+        <h2>1. Architecture &amp; Security Rules</h2>
+        <p>GTV Lanka Digital Software Solutions uses <strong>asymmetric cryptography (ECDSA P-256)</strong> via the browser's built-in <code>window.crypto.subtle</code> API:</p>
+        <ul>
+          <li><strong>Private Key (<code>privateJwk</code>):</strong> Signs license payloads locally inside <code>license-generator.html</code>. Never leaves your machine.</li>
+          <li><strong>Public Key (<code>publicJwk</code>):</strong> Embedded inside your client applications so they can verify signatures, system codes, domains, and expiry dates offline without being able to forge new keys.</li>
+        </ul>
+        <div class="warn-box">
+          <strong>CRITICAL SECURITY RULE:</strong> Never upload <code>license-generator.html</code> or <code>gtv-vendor-master-keypair-PRIVATE.json</code> to any client GitHub repository, cPanel public folder, or live web server.
+        </div>
+      </section>
+
+      <section id="sec-2" class="card">
+        <h2>2. SOP 1: Master Keypair Setup, Backup &amp; Restore</h2>
+        <ol>
+          <li>Open <code>license-generator.html</code> in your browser.</li>
+          <li><strong>Restore Existing Keypair:</strong> Click <strong>⬆ Restore Keypair</strong> in the top bar and select <code>gtv-vendor-master-keypair-PRIVATE.json</code>. The status badge turns green: <em>Vendor ECDSA Keypair Ready</em>.</li>
+          <li><strong>Backup Keypair:</strong> If you ever generate a new master keypair (<strong>🔑 Generate New Master Keypair</strong>), immediately click <strong>⬇ Backup Keypair</strong> and store the JSON file in an encrypted/offline vault.</li>
+          <li><strong>Important:</strong> Generating a new master keypair invalidates verification against older Public Keys unless you update <code>GTV_VENDOR_PUBLIC_JWK</code> in <code>gtv-license-verifier.js</code>, <code>publicJwk</code> in <code>gtv-license-vault-config.json</code>, and any deployed client systems.</li>
+        </ol>
+      </section>
+
+      <section id="sec-3" class="card">
+        <h2>3. SOP 2: Issuing Signed Licenses Across Systems</h2>
+        <ol>
+          <li><strong>Select System Preset:</strong> Choose <code>LUMIÈRE GLOBAL (LUM-V3)</code>, <code>Fresh &amp; Fold Laundry (FFL-V1)</code>, <code>WhatsApp Sales Automation (WA-AUTO)</code>, or <code>Custom System Code...</code> (e.g., <code>POS-V2</code>).</li>
+          <li><strong>Select Module Scope:</strong> Choose <code>CORE</code>, <code>API</code>, <code>KOKO</code>, <code>DISP</code>, <code>POS</code>, or <code>FULL</code>.</li>
+          <li><strong>Enter Bound Domain:</strong> Type the exact production hostname (e.g., <code>lumiereglobal.lk</code>). Protocols (<code>https://</code>) and trailing slashes are stripped automatically. Use <code>*</code> only for internal multi-domain demos.</li>
+          <li><strong>Set Expiry Date &amp; Client Name:</strong> Choose the license expiration date (<code>YYYY-MM-DD</code>) and enter the client/organization name.</li>
+          <li>Click <strong>⚡ Generate Signed License Key</strong>. The signed key, JSON config, and local ledger entry are created immediately.</li>
+        </ol>
+      </section>
+
+      <section id="sec-4" class="card">
+        <h2>4. SOP 3: Integrating the Client Verifier</h2>
+        <ol>
+          <li><strong>Drop-In Module (Recommended):</strong> Click <strong>⬇ Download gtv-license-verifier.js</strong> in Section 3 (or copy <code>gtv-license-verifier.js</code> from the studio folder) into your client app. It works in both modern browsers (<code>window.crypto.subtle</code>) and Node.js 18+ (<code>globalThis.crypto.subtle</code> via <code>module.exports</code>). Alternatively, click <strong>📋 Copy Verifier JS</strong> to paste it inline.</li>
+          <li><strong>Store Issued Keys:</strong> Click <strong>📋 Copy Vault Config</strong> to copy a full <code>gtv-license-vault-config.json</code> payload (containing <code>publicJwk</code> and <code>licenses[]</code>), or click <strong>📋 Copy JSON Config</strong> for a single license entry.</li>
+          <li><strong>Run Verification:</strong> Call <code>await verifyGtvLicense(key, "LUM-V3", window.location.hostname)</code> — it returns <code>{ valid: true, system, module, domain, expires }</code> or <code>{ valid: false, reason }</code>.</li>
+          <li><strong>Local Preview Bypass:</strong> When <code>currentHost</code> is empty, <code>localhost</code>, or <code>127.0.0.1</code>, <code>verifyGtvLicense()</code> automatically bypasses domain checks so local development works without issuing separate localhost keys.</li>
+        </ol>
+      </section>
+
+      <section id="sec-5" class="card">
+        <h2>5. SOP 4: Testing, Revocation &amp; CSV Audits</h2>
+        <ol>
+          <li><strong>Test Verification (Section 4):</strong> Paste any signed key, set the <strong>Expected System Code</strong> and <strong>Simulated Hostname</strong> (toggle the <code>localhost</code> bypass checkbox to test strict vs. local-preview behavior), and click <strong>✓ Verify Signature &amp; Domain</strong>.</li>
+          <li><strong>Issued Licenses Ledger (Section 5):</strong> Every generated license is recorded locally in your browser. Use the search box to filter, or click <strong>Test</strong>, <strong>Renew</strong>, <strong>Copy</strong>, or <strong>✕</strong> on any row. Click <strong>⬇ Export CSV</strong> to save <code>gtv-issued-licenses.csv</code>.</li>
+          <li><strong>Revocation &amp; Offline Clock Note:</strong> Signed keys are stateless and verified offline using the host machine's clock (<code>Date.now()</code>). A key cannot be remotely revoked before its expiry date unless you rotate the master keypair or add a revoked-key blocklist in the client app.</li>
+        </ol>
+      </section>
+
+      <section id="sec-6" class="card">
+        <h2>6. Pre-Delivery Security Checklist</h2>
+        <ul>
+          <li>Confirm <code>gtv-vendor-master-keypair-PRIVATE.json</code> and <code>license-generator.html</code> are <strong>not</strong> inside the client's deployment folder or GitHub repository.</li>
+          <li>Confirm the client's production domain matches the <strong>Bound Domain</strong> encoded inside the signed key.</li>
+          <li>Verify that your backup of <code>gtv-vendor-master-keypair-PRIVATE.json</code> is saved safely outside browser cache before clearing browser data.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

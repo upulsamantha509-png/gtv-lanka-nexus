@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accounting &amp; Reconciliation — GTV Lanka Digital Software Solutions</title>
+  <style>
+    :root {
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --primary: #0F3D73;
+      --primary-dark: #09264A;
+      --accent: #16A34A;
+      --accent-soft: #ECFDF5;
+      --border: #E2E8F0;
+      --red: #B91C1C;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --rose-bg: #FFF1F2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 3px solid var(--accent);
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 12px; }
+    .topbar-brand img { height: 36px; width: 36px; object-fit: contain; border-radius: 6px; background: #FFF; padding: 2px; }
+    .topbar-brand .title { font-weight: 800; font-size: 14px; letter-spacing: 0.03em; }
+    .topbar-brand .sub-title { font-size: 10.5px; color: #94A3B8; font-weight: 600; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .topbar a, .topbar button.nav-pill {
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+    .topbar a:hover, .topbar button.nav-pill:hover { background: var(--accent); }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 24px 20px 60px; }
+    h1 { font-size: 21px; color: var(--primary-dark); margin-bottom: 4px; }
+    .sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 960px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat.green { border-left-color: var(--accent); }
+    .stat.red { border-left-color: var(--red); }
+    .stat.amber { border-left-color: var(--amber); }
+    .stat span { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat strong { display: block; font-size: 18px; margin-top: 5px; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 15px; color: var(--primary-dark); margin-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: end; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: end; }
+    @media (max-width: 860px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #FFFFFF;
+      font-family: inherit;
+    }
+    button.btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--primary-dark); }
+    button.btn.green { background: var(--accent); }
+    button.btn.green:hover { background: #15803D; }
+    button.btn.dark { background: #1E293B; }
+    button.btn.sm { padding: 4px 9px; font-size: 11px; border-radius: 6px; }
+    button.btn.danger { background: var(--red); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #F8FAFC; font-size: 10.5px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .credit { color: var(--accent); font-weight: 700; }
+    .debit { color: var(--red); font-weight: 700; }
+    .total-row td { font-weight: 800; background: #EFF6FF; color: var(--primary-dark); border-top: 2px solid var(--primary); }
+
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .pill-green { background: var(--accent-soft); color: #15803D; }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .pill-rose { background: var(--rose-bg); color: var(--red); }
+    .pill-dark { background: #0F172A; color: #FFFFFF; }
+
+    .info-box {
+      margin-top: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    @media print {
+      .topbar, button, input[type="file"], .no-print { display: none !important; }
+      body { background: #FFFFFF; }
+      .card { break-inside: avoid; border-color: #CBD5E1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="assets/Logo.jpg" alt="GTV Lanka Logo" />
+      <div>
+        <div class="title">GTV LANKA DIGITAL SOFTWARE SOLUTIONS</div>
+        <div class="sub-title">GTV Lanka Private Limited • Accounting, Receivables, Tax &amp; Bank Reconciliation</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="license-generator.html">🔑 License Studio</a>
+      <a href="shop-manager.html">🛍️ Shop</a>
+      <a href="invoice.html">🧾 Create Invoice</a>
+      <a href="settings.html">⚙️ Settings</a>
+      <button class="nav-pill" onclick="window.print()">🖨 Print Report</button>
+      <button class="nav-pill" onclick="resetAccounting()">↺ Reset</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Accounting, Receivables, Bank Reconciliation &amp; Sri Lanka Tax/VAT</h1>
+    <p class="sub">Invoices posted from <strong>invoice.html</strong> appear automatically in Receivables, General Ledger, Trial Balance &amp; VAT/SSCL.</p>
+
+    <!-- KPI SUMMARY -->
+    <div class="summary-grid">
+      <div class="stat green"><span>Total Invoiced (Sales)</span><strong id="kpiSales" style="color:var(--accent)">Rs. 0.00</strong></div>
+      <div class="stat"><span>Collected Payments</span><strong id="kpiCollected">Rs. 0.00</strong></div>
+      <div class="stat amber"><span>Outstanding (Arrears)</span><strong id="kpiArrears" style="color:var(--amber)">Rs. 0.00</strong></div>
+      <div class="stat red"><span>Operational Expenses</span><strong id="kpiExpenses" style="color:var(--red)">Rs. 0.00</strong></div>
+      <div class="stat"><span>Net Profit (Sales - Exp)</span><strong id="kpiNet">Rs. 0.00</strong></div>
+    </div>
+
+    <!-- 1. INVOICES & RECEIVABLES -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin-bottom:0;">1. Issued Invoices &amp; Accounts Receivable</h2>
+        <a href="invoice.html" style="font-size:12px; font-weight:700; color:var(--primary); text-decoration:none;">+ New Invoice →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice No</th>
+              <th>Date / Due</th>
+              <th>Client &amp; Email</th>
+              <th>System / Domain</th>
+              <th class="num">Total (Rs.)</th>
+              <th class="num">Paid (Rs.)</th>
+              <th class="num">Balance (Rs.)</th>
+              <th>Status</th>
+              <th class="no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="invoicesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. OPERATIONAL EXPENSES -->
+    <div class="card no-print">
+      <h2>2. Record Operational Expense</h2>
+      <div class="form-grid">
+        <div><label>Date</label><input id="expDate" type="date" /></div>
+        <div><label>Category</label>
+          <select id="expCat">
+            <option>Cloud / VPS Hosting</option>
+            <option>Meta / Google Ads</option>
+            <option>WhatsApp / API Credits</option>
+            <option>Development / Staff</option>
+            <option>Office / Utility</option>
+          </select>
+        </div>
+        <div><label>Description</label><input id="expDesc" type="text" placeholder="e.g. AWS / Contabo VPS Renewal" /></div>
+        <div><label>Amount (Rs.)</label><input id="expAmt" type="number" placeholder="4500" min="0" /></div>
+        <div><button class="btn" onclick="addExpense()">+ Add Expense</button></div>
+      </div>
+    </div>
+
+    <!-- 3. BANK REC & TAX/VAT -->
+    <div class="grid-2">
+      <div class="card">
+        <h2>3. Bank Statement Import &amp; Reconciliation</h2>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Import CSV/PDF statement lines from Commercial Bank, Sampath, HNB, BOC, NTB, or Seylan to auto-match invoice receipts and expenses.</p>
+        <div class="form-grid-2">
+          <div>
+            <label>Bank Institution</label>
+            <select id="bankSelect">
+              <option>Commercial Bank</option>
+              <option>Sampath Bank</option>
+              <option>HNB</option>
+              <option>Bank of Ceylon (BOC)</option>
+              <option>Nations Trust Bank</option>
+              <option>Seylan Bank</option>
+            </select>
+          </div>
+          <div>
+            <label>Statement File (.csv / .pdf)</label>
+            <input type="file" id="bankFileInput" accept=".csv,.pdf" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;" class="no-print">
+          <button class="btn" onclick="importBankStatement()">Import Statement</button>
+          <button class="btn green" onclick="runAutoMatch()">Run Auto-Match</button>
+        </div>
+        <div id="bankRecKpis" class="info-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Sri Lanka Tax / VAT (18%) &amp; SSCL (2.5%)</h2>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Automated tax estimation across posted software invoices and claimable input VAT.</p>
+        <div class="form-grid-2">
+          <div>
+            <label>Tax Calculation Mode</label>
+            <select id="vatMode" onchange="renderTaxSummary()">
+              <option value="INCLUSIVE">Tax-Inclusive Pricing</option>
+              <option value="EXCLUSIVE">Tax-Exclusive Pricing</option>
+            </select>
+          </div>
+          <div>
+            <label>VAT Rate (%)</label>
+            <input type="number" id="vatRate" value="18" min="0" max="50" onchange="renderTaxSummary()" />
+          </div>
+          <div>
+            <label>SSCL Rate (%)</label>
+            <input type="number" id="ssclRate" value="2.5" min="0" max="10" step="0.5" onchange="renderTaxSummary()" />
+          </div>
+          <div>
+            <label>Input VAT Claimable (Rs.)</label>
+            <input type="number" id="inputVat" value="0" min="0" onchange="renderTaxSummary()" />
+          </div>
+        </div>
+        <div id="taxSummaryBox" class="info-box"></div>
+      </div>
+    </div>
+
+    <!-- 5. BANK RECONCILIATION QUEUE -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin-bottom:0;">5. Bank Reconciliation Queue</h2>
+        <select id="bankFilter" onchange="renderBankTable()" style="width:auto; padding:5px 10px;" class="no-print">
+          <option value="ALL">All Lines</option>
+          <option value="MATCHED">Matched</option>
+          <option value="SUGGESTED">Suggested</option>
+          <option value="UNMATCHED">Unmatched</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date &amp; Bank</th><th>Narration / Ref</th><th class="num">Debit</th><th class="num">Credit</th><th>Match</th><th>Status</th><th class="no-print">Action</th></tr>
+          </thead>
+          <tbody id="bankRecBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. GENERAL LEDGER -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin-bottom:0;">6. General Ledger</h2>
+        <div style="display:flex; gap:8px; align-items:center;" class="no-print">
+          <select id="glFilterType" onchange="renderLedger()" style="width:auto; padding:5px 10px;">
+            <option value="ALL">All Types</option>
+            <option value="Software Revenue">Software Revenue</option>
+            <option value="Expense">Expense</option>
+          </select>
+          <button class="btn dark sm" onclick="exportLedgerCSV()">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Category</th><th>Description</th><th>Type</th><th class="num">Debit (Exp)</th><th class="num">Credit (Rev)</th><th class="num">Running Balance</th></tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 7. TRIAL BALANCE -->
+    <div class="card">
+      <h2>7. Trial Balance</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Account Name</th><th class="num">Debit (Rs.)</th><th class="num">Credit (Rs.)</th></tr>
+          </thead>
+          <tbody id="trialBalanceBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACCOUNTING_STORAGE = "gtv_accounting_data_v1";
+
+    const DEFAULT_ACC = {
+      invoices: [],
+      ledger: [],
+      bankTx: [],
+      reconciliation: { openingBalance: 0, receipts: 0, bankBalance: 0, deposits: 0, charges: 0 }
+    };
+
+    function loadAcc() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACCOUNTING_STORAGE) || "null");
+        if (raw && Array.isArray(raw.invoices) && Array.isArray(raw.ledger)) {
+          if (!Array.isArray(raw.bankTx)) raw.bankTx = [];
+          return raw;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ACC));
+    }
+
+    let acc = loadAcc();
+
+    function saveAcc() {
+      localStorage.setItem(ACCOUNTING_STORAGE, JSON.stringify(acc));
+    }
+
+    function resetAccounting() {
+      if (!confirm("Reset all local accounting data (invoices, ledger, bank lines)?")) return;
+      acc = JSON.parse(JSON.stringify(DEFAULT_ACC));
+      saveAcc();
+      renderAll();
+    }
+
+    const escapeHtml = v => String(v ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    const fmt = n => "Rs. " + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function renderKPIs() {
+      const totalSales = acc.invoices.reduce((s, i) => s + Number(i.total || 0), 0);
+      const totalCollected = acc.invoices.reduce((s, i) => s + Number(i.paidAmount || 0), 0);
+      const totalArrears = Math.max(0, totalSales - totalCollected);
+      const totalExp = acc.ledger.filter(r => r.type === "Expense").reduce((s, r) => s + Number(r.debit || 0), 0);
+      const net = totalSales - totalExp;
+
+      document.getElementById("kpiSales").textContent = fmt(totalSales);
+      document.getElementById("kpiCollected").textContent = fmt(totalCollected);
+      document.getElementById("kpiArrears").textContent = fmt(totalArrears);
+      document.getElementById("kpiExpenses").textContent = fmt(totalExp);
+      const netEl = document.getElementById("kpiNet");
+      netEl.textContent = fmt(net);
+      netEl.style.color = net >= 0 ? "var(--accent)" : "var(--red)";
+    }
+
+    function renderInvoices() {
+      const body = document.getElementById("invoicesBody");
+      if (!acc.invoices.length) {
+        body.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:16px;">No invoices posted yet. Open <strong>invoice.html</strong> and click <strong>Post to Accounting</strong>.</td></tr>';
+        return;
+      }
+      body.innerHTML = acc.invoices.map(inv => {
+        const paid = Number(inv.paidAmount || 0);
+        const bal = Math.max(0, Number(inv.total || 0) - paid);
+        const pillCls = inv.status === "PAID" ? "pill-green" : (inv.status === "PARTIAL" ? "pill-amber" : "pill-rose");
+        return `<tr>
+          <td><strong>${escapeHtml(inv.invoiceNo)}</strong></td>
+          <td>${escapeHtml(inv.date)}<div style="font-size:11px; color:var(--muted);">Due: ${escapeHtml(inv.dueDate || "—")}</div></td>
+          <td><strong>${escapeHtml(inv.client)}</strong><div style="font-size:11px; color:var(--muted);">${escapeHtml(inv.email || "—")}</div></td>
+          <td>${escapeHtml(inv.systemDomain || "—")}</td>
+          <td class="num">${fmt(inv.total)}</td>
+          <td class="num credit">${fmt(paid)}</td>
+          <td class="num debit">${fmt(bal)}</td>
+          <td><span class="pill ${pillCls}">${escapeHtml(inv.status)}</span></td>
+          <td class="no-print">
+            ${bal > 0 ? `<button class="btn green sm" onclick="recordInvoicePayment('${escapeHtml(inv.id)}')">+ Pay</button>` : "✓"}
+            <button class="btn danger sm" onclick="deleteInvoice('${escapeHtml(inv.id)}')">✕</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function recordInvoicePayment(id) {
+      const inv = acc.invoices.find(i => i.id === id);
+      if (!inv) return;
+      const bal = Math.max(0, Number(inv.total || 0) - Number(inv.paidAmount || 0));
+      const amtStr = prompt(`Record payment for ${inv.invoiceNo} (Remaining: ${fmt(bal)}):`, String(bal));
+      if (amtStr === null) return;
+      const amt = Math.max(0, parseFloat(amtStr) || 0);
+      if (!amt) return;
+      inv.paidAmount = Math.min(Number(inv.total || 0), Number(inv.paidAmount || 0) + amt);
+      inv.status = inv.paidAmount >= inv.total ? "PAID" : "PARTIAL";
+      acc.bankTx.unshift({
+        id: "tx_" + Date.now(),
+        bank: "Commercial Bank",
+        date: new Date().toISOString().slice(0, 10),
+        ref: inv.invoiceNo,
+        narration: `Receipt for ${inv.invoiceNo} — ${inv.client}`,
+        debit: 0,
+        credit: amt,
+        tier: "TIER_1_EXACT",
+        score: 100,
+        status: "MATCHED"
+      });
+      saveAcc();
+      renderAll();
+    }
+
+    function deleteInvoice(id) {
+      const inv = acc.invoices.find(i => i.id === id);
+      if (!inv || !confirm(`Remove ${inv.invoiceNo} from Accounting?`)) return;
+      acc.invoices = acc.invoices.filter(i => i.id !== id);
+      acc.ledger = acc.ledger.filter(r => r.invoiceNo !== inv.invoiceNo);
+      saveAcc();
+      renderAll();
+    }
+
+    function addExpense() {
+      const date = document.getElementById("expDate").value || new Date().toISOString().slice(0, 10);
+      const category = document.getElementById("expCat").value;
+      const desc = document.getElementById("expDesc").value.trim() || category;
+      const amt = parseFloat(document.getElementById("expAmt").value) || 0;
+      if (amt <= 0) return;
+      acc.ledger.unshift({
+        id: "exp_" + Date.now(),
+        date,
+        category,
+        desc,
+        type: "Expense",
+        debit: amt,
+        credit: 0
+      });
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmt").value = "";
+      saveAcc();
+      renderAll();
+    }
+
+    function importBankStatement() {
+      const bank = document.getElementById("bankSelect").value;
+      const file = document.getElementById("bankFileInput").files[0];
+      if (!file) {
+        acc.bankTx.unshift({
+          id: "tx_" + Date.now(),
+          bank,
+          date: new Date().toISOString().slice(0, 10),
+          ref: "DEP-" + Math.floor(1000 + Math.random() * 9000),
+          narration: `${bank} Transfer Deposit`,
+          debit: 0,
+          credit: 25000,
+          tier: "UNMATCHED",
+          score: 0,
+          status: "UNMATCHED"
+        });
+        saveAcc();
+        renderBankTable();
+        return;
+      }
+      if (file.name.toLowerCase().endsWith(".csv")) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const lines = String(e.target.result || "").split(/\r?\n/).filter(Boolean);
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(",").map(s => s.replace(/^"|"$/g, "").trim());
+            if (cols.length < 4) continue;
+            acc.bankTx.unshift({
+              id: "tx_" + Date.now() + "_" + i,
+              bank,
+              date: cols[0] || new Date().toISOString().slice(0, 10),
+              ref: cols[1] || "CSV",
+              narration: cols[2] || "Bank Line",
+              debit: parseFloat(cols[3]) || 0,
+              credit: parseFloat(cols[4]) || 0,
+              tier: "UNMATCHED",
+              score: 0,
+              status: "UNMATCHED"
+            });
+          }
+          saveAcc();
+          renderBankTable();
+        };
+        reader.readAsText(file);
+      } else {
+        acc.bankTx.unshift({
+          id: "tx_" + Date.now(),
+          bank,
+          date: new Date().toISOString().slice(0, 10),
+          ref: "PDF-" + Math.floor(1000 + Math.random() * 9000),
+          narration: `Imported PDF Statement (${file.name})`,
+          debit: 0,
+          credit: 0,
+          tier: "SUGGESTED",
+          score: 85,
+          status: "SUGGESTED"
+        });
+        saveAcc();
+        renderBankTable();
+      }
+    }
+
+    function runAutoMatch() {
+      acc.bankTx.forEach(tx => {
+        if (tx.status === "MATCHED") return;
+        const invMatch = acc.invoices.find(inv =>
+          (tx.ref && inv.invoiceNo && tx.ref.includes(inv.invoiceNo)) ||
+          (tx.credit > 0 && Math.abs(tx.credit - inv.total) < 1)
+        );
+        if (invMatch) {
+          tx.tier = "TIER_1_EXACT";
+          tx.score = 100;
+          tx.status = "MATCHED";
+        } else if (tx.credit > 0 || tx.debit > 0) {
+          tx.tier = "TIER_2_SUGGESTED";
+          tx.score = 84;
+          tx.status = "SUGGESTED";
+        }
+      });
+      saveAcc();
+      renderBankTable();
+    }
+
+    function confirmBankMatch(id) {
+      const tx = acc.bankTx.find(t => t.id === id);
+      if (!tx) return;
+      tx.status = "MATCHED";
+      tx.score = 100;
+      saveAcc();
+      renderBankTable();
+    }
+
+    function renderBankTable() {
+      const filter = document.getElementById("bankFilter").value;
+      const rows = acc.bankTx.filter(t => filter === "ALL" || t.status === filter);
+      const body = document.getElementById("bankRecBody");
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:14px;">No bank statement lines yet.</td></tr>';
+      } else {
+        body.innerHTML = rows.map(t => {
+          const pillCls = t.status === "MATCHED" ? "pill-green" : (t.status === "SUGGESTED" ? "pill-amber" : "pill-rose");
+          return `<tr>
+            <td><strong>${escapeHtml(t.date)}</strong><div style="font-size:11px; color:var(--muted);">${escapeHtml(t.bank)}</div></td>
+            <td>${escapeHtml(t.narration)}<div style="font-size:11px; color:var(--muted);">Ref: <code>${escapeHtml(t.ref)}</code></div></td>
+            <td class="num debit">${t.debit ? fmt(t.debit) : "-"}</td>
+            <td class="num credit">${t.credit ? fmt(t.credit) : "-"}</td>
+            <td><span class="pill pill-dark">${escapeHtml(t.tier)}</span>${t.score ? ` (${t.score}%)` : ""}</td>
+            <td><span class="pill ${pillCls}">${escapeHtml(t.status)}</span></td>
+            <td class="no-print">${t.status !== "MATCHED" ? `<button class="btn sm" onclick="confirmBankMatch('${escapeHtml(t.id)}')">Confirm</button>` : "✓"}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      const bankNet = acc.bankTx.reduce((s, t) => s + Number(t.credit || 0) - Number(t.debit || 0), 0);
+      const collected = acc.invoices.reduce((s, i) => s + Number(i.paidAmount || 0), 0);
+      const expenses = acc.ledger.filter(r => r.type === "Expense").reduce((s, r) => s + Number(r.debit || 0), 0);
+      const cashBookNet = collected - expenses;
+      const variance = bankNet - cashBookNet;
+      document.getElementById("bankRecKpis").innerHTML =
+        `<strong>Bank Statement Net:</strong> ${fmt(bankNet)} &nbsp;|&nbsp; <strong>Cash Book Net:</strong> ${fmt(cashBookNet)} &nbsp;|&nbsp; ` +
+        `<strong>Variance:</strong> <span style="color:${Math.abs(variance) < 0.01 ? "var(--accent)" : "var(--amber)"}; font-weight:700;">${fmt(variance)}</span>`;
+    }
+
+    function renderTaxSummary() {
+      const totalSales = acc.invoices.reduce((s, i) => s + Number(i.total || 0), 0);
+      const mode = document.getElementById("vatMode").value;
+      const vatRate = Math.max(0, parseFloat(document.getElementById("vatRate").value) || 0) / 100;
+      const ssclRate = Math.max(0, parseFloat(document.getElementById("ssclRate").value) || 0) / 100;
+      const inputVat = Math.max(0, parseFloat(document.getElementById("inputVat").value) || 0);
+
+      let taxable = totalSales, outputVat = 0;
+      if (mode === "INCLUSIVE") {
+        taxable = Math.round(totalSales / (1 + vatRate));
+        outputVat = totalSales - taxable;
+      } else {
+        outputVat = Math.round(totalSales * vatRate);
+      }
+      const sscl = Math.round(taxable * ssclRate);
+      const netVat = Math.max(0, outputVat - inputVat);
+
+      document.getElementById("taxSummaryBox").innerHTML =
+        `<strong>Taxable Revenue:</strong> ${fmt(taxable)}<br>` +
+        `<strong>Output VAT (${(vatRate * 100).toFixed(1)}%):</strong> ${fmt(outputVat)} &nbsp;|&nbsp; <strong>SSCL (${(ssclRate * 100).toFixed(1)}%):</strong> ${fmt(sscl)}<br>` +
+        `<strong>Net VAT Payable:</strong> <span style="color:var(--red); font-weight:800;">${fmt(netVat)}</span>`;
+    }
+
+    function renderLedger() {
+      const filterType = document.getElementById("glFilterType").value;
+      const rows = acc.ledger.filter(r => filterType === "ALL" || r.type === filterType);
+      const body = document.getElementById("ledgerBody");
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:14px;">No ledger entries yet.</td></tr>';
+        return;
+      }
+      let bal = 0;
+      const chronological = [...rows].reverse();
+      const withBal = chronological.map(r => {
+        bal += Number(r.credit || 0) - Number(r.debit || 0);
+        return { ...r, bal };
+      }).reverse();
+
+      body.innerHTML = withBal.map(r => `<tr>
+        <td>${escapeHtml(r.date)}</td>
+        <td>${escapeHtml(r.category)}</td>
+        <td>${escapeHtml(r.desc)}</td>
+        <td>${escapeHtml(r.type)}</td>
+        <td class="num debit">${r.debit ? fmt(r.debit) : "-"}</td>
+        <td class="num credit">${r.credit ? fmt(r.credit) : "-"}</td>
+        <td class="num"><strong>${fmt(r.bal)}</strong></td>
+      </tr>`).join("");
+    }
+
+    function renderTrialBalance() {
+      const totalRevenue = acc.invoices.reduce((s, i) => s + Number(i.total || 0), 0);
+      const totalCollected = acc.invoices.reduce((s, i) => s + Number(i.paidAmount || 0), 0);
+      const totalAR = Math.max(0, totalRevenue - totalCollected);
+      const totalExpenses = acc.ledger.filter(r => r.type === "Expense").reduce((s, r) => s + Number(r.debit || 0), 0);
+      const cashBalance = totalCollected - totalExpenses;
+
+      const accounts = [];
+      if (cashBalance >= 0) accounts.push({ name: "Cash / Bank Account", debit: cashBalance, credit: 0 });
+      else accounts.push({ name: "Bank Overdraft / Cash Deficit", debit: 0, credit: Math.abs(cashBalance) });
+      if (totalAR > 0) accounts.push({ name: "Accounts Receivable (Client Invoices)", debit: totalAR, credit: 0 });
+      if (totalExpenses > 0) accounts.push({ name: "Operational Expenses", debit: totalExpenses, credit: 0 });
+      if (totalRevenue > 0) accounts.push({ name: "Software & License Revenue", debit: 0, credit: totalRevenue });
+
+      const totDebit = accounts.reduce((s, a) => s + a.debit, 0);
+      const totCredit = accounts.reduce((s, a) => s + a.credit, 0);
+
+      const body = document.getElementById("trialBalanceBody");
+      if (!accounts.length) {
+        body.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--muted); padding:14px;">No balances recorded yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = accounts.map(a => `<tr>
+        <td>${escapeHtml(a.name)}</td>
+        <td class="num">${a.debit ? fmt(a.debit) : "-"}</td>
+        <td class="num">${a.credit ? fmt(a.credit) : "-"}</td>
+      </tr>`).join("") + `<tr class="total-row">
+        <td>Total</td>
+        <td class="num">${fmt(totDebit)}</td>
+        <td class="num">${fmt(totCredit)}</td>
+      </tr>`;
+    }
+
+    function exportLedgerCSV() {
+      const hdr = ["Date", "Category", "Description", "Type", "Debit", "Credit"];
+      const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const csv = [hdr.join(","), ...acc.ledger.map(r => [r.date, r.category, r.desc, r.type, r.debit || 0, r.credit || 0].map(esc).join(","))].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = u;
+      a.download = "gtv-lanka-general-ledger.csv";
+      a.click();
+      URL.revokeObjectURL(u);
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderInvoices();
+      renderBankTable();
+      renderTaxSummary();
+      renderLedger();
+      renderTrialBalance();
+    }
+
+    window.addEventListener("storage", e => {
+      if (e.key === ACCOUNTING_STORAGE) {
+        acc = loadAcc();
+        renderAll();
+      }
+    });
+
+    document.getElementById("expDate").value = new Date().toISOString().slice(0, 10);
+    renderAll();
+  </script>
+</body>
+</html>

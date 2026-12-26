@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Invoice — GTV Lanka Digital Software Solutions (GTV Lanka Private Limited)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --primary: #0F3D73;
+    --primary-dark: #09264A;
+    --accent: #16A34A;
+    --accent-soft: #ECFDF5;
+    --border-color: #0F3D73;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #111318;
+    color: #1A1A1A;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* FLOATING TOOLBAR */
+  .floating-toolbar {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: rgba(15, 20, 30, 0.94);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    border-radius: 999px;
+    padding: 7px 14px;
+    max-width: 1080px;
+    width: calc(100% - 28px);
+  }
+  .toolbar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .tool-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #F3F4F6;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tool-btn:hover { background: rgba(255, 255, 255, 0.16); }
+  .tool-btn.ghost { background: transparent; border-color: transparent; color: #CBD5E1; }
+  .tool-btn.ghost:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+  .tool-btn.sync-btn { background: #15803D; border-color: #16A34A; color: #FFFFFF; }
+  .tool-btn.sync-btn:hover { background: #16A34A; }
+  .tool-btn.print-btn { background: #0F3D73; border-color: #2563EB; color: #FFFFFF; }
+  .tool-btn.print-btn:hover { background: #1D4ED8; }
+  .license-picker {
+    background: #1E293B;
+    color: #F8FAFC;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    max-width: 210px;
+    outline: none;
+  }
+
+  /* INVOICE PAPER CANVAS */
+  .invoice-wrapper { padding: 78px 15px 60px; }
+  .invoice-container {
+    max-width: 860px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    padding: 44px 48px 34px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    font-size: 12px;
+    color: #1A1A1A;
+    border-top: 6px solid var(--primary);
+  }
+  [contenteditable="true"] {
+    outline: none;
+    border-radius: 2px;
+    padding: 1px 4px;
+    margin: -1px -4px;
+    transition: background 0.15s;
+  }
+  [contenteditable="true"]:hover { background: #FEFCE8; }
+  [contenteditable="true"]:focus { background: #FEF9C3; box-shadow: 0 0 0 1px #CA8A04; }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 20px;
+  }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+  .logo-img {
+    max-width: 115px;
+    max-height: 115px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
+  }
+  .brand-header-text .unit-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.03em;
+  }
+  .brand-header-text .parent-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .invoice-title-block { text-align: right; }
+  .invoice-title {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--primary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .invoice-subtitle {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #64748B;
+    margin-top: 5px;
+    font-weight: 700;
+  }
+
+  .meta-section { margin-bottom: 18px; }
+  .invoice-meta-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .meta-box {
+    border: 1.5px solid var(--primary);
+    padding: 7px 10px;
+    background: #F8FAFC;
+    border-radius: 4px;
+  }
+  .meta-box .label {
+    display: block;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748B;
+    font-weight: 700;
+  }
+  .meta-box .value { font-weight: 800; color: var(--primary); font-size: 12px; display: block; margin-top: 2px; }
+
+  .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .party-box {
+    border: 1.5px solid var(--primary);
+    padding: 14px;
+    background: #F8FAFC;
+    border-radius: 4px;
+  }
+  .party-box.purchaser { border-color: #475569; }
+  .party-box-title {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed #CBD5E1;
+  }
+  .party-field { font-size: 11.5px; margin-bottom: 5px; display: flex; align-items: flex-start; gap: 6px; }
+  .party-field:last-child { margin-bottom: 0; }
+  .party-field .field-label {
+    font-weight: 700;
+    color: #64748B;
+    min-width: 92px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .party-field .field-value { color: #0F172A; flex: 1; font-weight: 500; }
+
+  .line-items { margin-bottom: 18px; }
+  .line-items-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .line-items-table thead th {
+    background: var(--primary);
+    color: #FFFFFF;
+    padding: 9px 10px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .line-items-table thead th.num { text-align: right; }
+  .line-items-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: middle;
+  }
+  .line-items-table tbody tr:nth-child(even) { background: #F8FAFC; }
+  .line-items-table tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .desc-select {
+    width: 100%;
+    padding: 5px 6px;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-family: inherit;
+    background: #FFFFFF;
+    margin-bottom: 3px;
+  }
+  .sub-note { font-size: 10.5px; color: #64748B; display: block; }
+  .print-desc-text { display: none; font-weight: 600; color: #0F172A; }
+  .delete-btn {
+    background: #EF4444;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 7px;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .action-col { width: 34px; text-align: center !important; }
+
+  .totals-section { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; margin-bottom: 20px; }
+  .amount-in-words { padding: 8px 0; }
+  .amount-in-words .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748B;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .amount-in-words .value { font-style: italic; color: var(--primary); font-weight: 700; font-size: 12px; }
+  .totals-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .totals-table td { padding: 6px 10px; border-bottom: 1px solid #E2E8F0; }
+  .totals-table td:first-child { color: #475569; }
+  .totals-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .totals-table .grand-total td {
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 10px;
+    border-bottom: none;
+    text-transform: uppercase;
+  }
+  .inline-rate {
+    width: 46px;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 11px;
+    text-align: right;
+    font-family: inherit;
+  }
+
+  .accounting-sync-banner {
+    margin-bottom: 20px;
+    padding: 11px 16px;
+    background: var(--accent-soft);
+    border: 1px solid #86EFAC;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11.5px;
+    color: #166534;
+    flex-wrap: wrap;
+  }
+  .sync-btn-primary {
+    background: #16A34A;
+    color: #FFFFFF;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .sync-btn-link {
+    background: #FFFFFF;
+    color: #166534;
+    border: 1px solid #86EFAC;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 11.5px;
+  }
+
+  .payment-section { margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--primary); }
+  .payment-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--primary);
+    margin-bottom: 10px;
+  }
+  .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 11.5px; }
+  .payment-block {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 3.5px solid var(--primary);
+    border-radius: 4px;
+    padding: 10px 14px;
+  }
+  .payment-subtitle {
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    border-bottom: 1px dashed #CBD5E1;
+    padding-bottom: 4px;
+  }
+  .payment-detail { display: flex; gap: 8px; margin-bottom: 4px; }
+  .payment-detail .label { font-weight: 700; color: #64748B; min-width: 85px; font-size: 10px; text-transform: uppercase; }
+  .payment-detail .detail-val { color: #0F172A; font-weight: 500; flex: 1; }
+
+  .footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid #E2E8F0; }
+  .footer-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: flex-end; }
+  .footer-terms { font-size: 10.5px; color: #64748B; line-height: 1.55; }
+  .terms-title { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--primary); margin-bottom: 4px; }
+  .footer-signatory { display: flex; justify-content: flex-end; }
+  .signature-box { width: 230px; text-align: center; }
+  .signature-line { width: 200px; border-top: 1.5px solid var(--primary); margin: 0 auto 6px; }
+  .signatory-name { font-size: 11px; font-weight: 800; color: #0F172A; text-transform: uppercase; }
+  .signatory-title { font-size: 9.5px; color: #64748B; font-weight: 600; }
+  .signatory-org { font-size: 9px; color: #94A3B8; margin-top: 2px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #0F172A;
+    border: 1px solid #16A34A;
+    border-left: 4px solid #16A34A;
+    padding: 12px 18px;
+    color: #F8FAFC;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 8px;
+    z-index: 10000;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media print {
+    html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+    .floating-toolbar, .accounting-sync-banner, .toast, .delete-btn, .action-col, .inline-rate-wrap { display: none !important; }
+    .desc-select { display: none !important; }
+    .print-desc-text { display: block !important; font-size: 11px !important; }
+    .sub-note { font-size: 9.5px !important; }
+    .invoice-wrapper { padding: 0 !important; margin: 0 !important; }
+    .invoice-container {
+      box-shadow: none !important;
+      max-width: 100% !important;
+      padding: 10px 14px !important;
+      border-top-width: 4px !important;
+      font-size: 11px !important;
+      page-break-inside: avoid !important;
+    }
+    .header { margin-bottom: 10px !important; }
+    .logo-img { max-width: 72px !important; max-height: 72px !important; }
+    .invoice-title { font-size: 28px !important; }
+    .meta-section { margin-bottom: 10px !important; }
+    .meta-box { padding: 5px 8px !important; }
+    .parties { gap: 10px !important; margin-bottom: 12px !important; }
+    .party-box { padding: 9px 10px !important; }
+    .party-field { font-size: 10.5px !important; margin-bottom: 2px !important; }
+    .line-items { margin-bottom: 10px !important; }
+    .line-items-table thead th { padding: 6px 8px !important; font-size: 9.5px !important; }
+    .line-items-table tbody td { padding: 5px 8px !important; font-size: 10.5px !important; }
+    .totals-section { gap: 14px !important; margin-bottom: 10px !important; }
+    .totals-table td { padding: 4px 8px !important; font-size: 11px !important; }
+    .totals-table .grand-total td { padding: 7px 8px !important; font-size: 12px !important; }
+    .payment-section { margin-top: 10px !important; padding-top: 8px !important; }
+    .payment-grid { gap: 10px !important; font-size: 10.5px !important; }
+    .payment-block { padding: 7px 10px !important; }
+    .footer { margin-top: 12px !important; padding-top: 10px !important; }
+    .footer-terms { font-size: 9.5px !important; }
+    [contenteditable="true"]:hover, [contenteditable="true"]:focus { background: transparent !important; box-shadow: none !important; }
+    @page { size: A4 portrait; margin: 0.22in; }
+  }
+  @media (max-width: 760px) {
+    .invoice-meta-boxes, .parties, .totals-section, .payment-grid, .footer-layout { grid-template-columns: 1fr; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .invoice-title-block { text-align: left; }
+    .invoice-container { padding: 24px 18px; }
+    .invoice-wrapper { padding-top: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="floating-toolbar">
+  <div class="toolbar-group">
+    <a href="license-generator.html" class="tool-btn ghost">🔑 License Studio</a>
+    <a href="shop-manager.html" class="tool-btn ghost">🛍️ Shop</a>
+    <a href="accounting.html" class="tool-btn ghost">📊 Accounting</a>
+    <a href="settings.html" class="tool-btn ghost">⚙️ Settings</a>
+    <select id="licenseImportSelect" class="license-picker" onchange="importSelectedLicense()">
+      <option value="">Import from License Studio...</option>
+    </select>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" class="tool-btn" onclick="generateNextInvoiceNo()">✨ Auto No</button>
+    <button type="button" class="tool-btn" onclick="addRow()">+ Add Row</button>
+    <button type="button" class="tool-btn sync-btn" onclick="syncToAccounting(true)">☁ Post to Accounting</button>
+    <button type="button" class="tool-btn" onclick="sendInvoiceWhatsApp()">💬 WhatsApp</button>
+    <button type="button" class="tool-btn" onclick="sendInvoiceEmail()">✉️ Email</button>
+    <button type="button" class="tool-btn print-btn" onclick="printInvoice()">🖨 Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="invoice-wrapper">
+  <div class="invoice-container">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="logo-area">
+        <img src="assets/Logo.jpg" alt="GTV Lanka Digital Software Solutions Logo" class="logo-img" />
+        <div class="brand-header-text">
+          <div class="unit-name">GTV Lanka Digital Software Solutions</div>
+          <div class="parent-name">A Sub-Unit of GTV Lanka Private Limited</div>
+        </div>
+      </div>
+      <div class="invoice-title-block">
+        <div class="invoice-title">Invoice</div>
+        <div class="invoice-subtitle">Software Licensing &amp; Digital Solutions</div>
+      </div>
+    </div>
+
+    <!-- META -->
+    <div class="meta-section">
+      <div class="invoice-meta-boxes">
+        <div class="meta-box">
+          <span class="label">Invoice Date</span>
+          <span class="value" contenteditable="true" id="invoiceDate"></span>
+        </div>
+        <div class="meta-box">
+          <span class="label">Invoice No</span>
+          <span class="value" contenteditable="true" id="invoiceNo">GTV/INV/0001</span>
+        </div>
+        <div class="meta-box">
+          <span class="label">Due Date</span>
+          <span class="value" contenteditable="true" id="dueDate"></span>
+        </div>
+        <div class="meta-box">
+          <span class="label">Payment Status</span>
+          <span class="value" contenteditable="true" id="paymentStatus">UNPAID</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPPLIER & CUSTOMER -->
+    <div class="parties">
+      <div class="party-box">
+        <div class="party-box-title">Issued By (Supplier)</div>
+        <div class="party-field">
+          <span class="field-label">Company</span>
+          <span class="field-value" contenteditable="true" id="supCompany">GTV Lanka Private Limited</span>
+        </div>
+        <div class="party-field">
+          <span class="field-label">Sub-Unit</span>
+          <span class="field-value" contenteditable="true" id="supSubUnit">GTV Lanka Digital Software Solutions</span>
+        </div>
+        <div class="party-field">
+          <span class="field-label">Address</span>
+          <span class="field-value" contenteditable="true" id="supAddress">85, 3rd Floor, Boralla Road, Depanama, Pannipitiya, Sri Lanka</span>
+        </div>
+        <div class="party-field">
+          <span class="field-label">Email / Tel</span>
+          <span class="field-value" contenteditable="true" id="supContact">gtvlankadigital@gmail.com • +94 77 4416853</span>
+        </div>
+        <div class="party-field">
+          <span class="field-label">BRN / Reg No</span>
+          <span class="field-value" contenteditable="true" id="supBrn">PV 00214814</span>
+        </div>
+      </div>
+
+      <div class="party-box purchaser">
+        <div class="party-box-title">Billed To (Licensee)</div>
+        <div class="party-field">
+          <span class="field-label">Client</span>
+          <span class="field-value" contenteditable="true" id="customerName">LUMIÈRE GLOBAL (PVT) LTD</span>
+        </div>
+        <div class="party-field">
+          <span class="field-label">Email</span>
+          <span class="field-value" contenteditable="true" id="customerEmail">billing@lumiereglobal.lk</span>
+        </div>
+        <div class="party-field">
+          <span class="field-label">Phone / WA</span>
+          <span class="field-value" contenteditable="true" id="customerPhone">+94 77 000 0000</span>
+        </div>
+        <div class="party-field">
+          <span class="field-label">BRN / NIC</span>
+          <span class="field-value" contenteditable="true" id="customerRegNo">—</span>
+        </div>
+        <div class="party-field">
+          <span class="field-label">System / Domain</span>
+          <span class="field-value" contenteditable="true" id="customerSystemDomain">LUM-V3 • lumiereglobal.lk</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LINE ITEMS -->
+    <div class="line-items">
+      <table class="line-items-table" id="lineItemsTable">
+        <thead>
+          <tr>
+            <th style="width: 44%;">Software / License Description</th>
+            <th class="num" style="width: 10%;">Qty</th>
+            <th class="num" style="width: 12%;">Term</th>
+            <th class="num" style="width: 16%;">Unit Price (Rs.)</th>
+            <th class="num" style="width: 18%;">Total (Rs.)</th>
+            <th class="action-col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="desc-cell" data-value="CORE — Core Platform Software License">
+              <span class="sub-note" contenteditable="true">Domain-bound ECDSA P-256 license activation</span>
+            </td>
+            <td class="num" contenteditable="true" oninput="recalc()">1</td>
+            <td class="num" contenteditable="true" oninput="recalc()">1</td>
+            <td class="num" contenteditable="true" oninput="recalc()">75,000.00</td>
+            <td class="num">75,000.00</td>
+            <td class="action-col"><button type="button" class="delete-btn" onclick="deleteRow(this)">✕</button></td>
+          </tr>
+          <tr>
+            <td class="desc-cell" data-value="Setup, Deployment & Onboarding">
+              <span class="sub-note" contenteditable="true">Server setup, domain binding &amp; staff walkthrough</span>
+            </td>
+            <td class="num" contenteditable="true" oninput="recalc()">1</td>
+            <td class="num" contenteditable="true" oninput="recalc()">1</td>
+            <td class="num" contenteditable="true" oninput="recalc()">25,000.00</td>
+            <td class="num">25,000.00</td>
+            <td class="action-col"><button type="button" class="delete-btn" onclick="deleteRow(this)">✕</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TOTALS -->
+    <div class="totals-section">
+      <div class="amount-in-words">
+        <span class="label">Total Amount in Words</span>
+        <span class="value" id="amountInWords">— Rupees Only —</span>
+      </div>
+
+      <table class="totals-table">
+        <tr>
+          <td>Subtotal</td>
+          <td id="subtotalAmount">Rs. 0.00</td>
+        </tr>
+        <tr>
+          <td>Discount (Rs.)</td>
+          <td><span contenteditable="true" id="discountInput" oninput="recalc()">0.00</span></td>
+        </tr>
+        <tr>
+          <td>
+            VAT (<span id="vatRateLabel">0</span>%)
+            <span class="inline-rate-wrap"><input type="number" id="vatRateInput" class="inline-rate" value="0" min="0" max="50" step="0.5" oninput="recalc()" /></span>
+          </td>
+          <td id="vatAmount">Rs. 0.00</td>
+        </tr>
+        <tr>
+          <td>
+            SSCL (<span id="ssclRateLabel">0</span>%)
+            <span class="inline-rate-wrap"><input type="number" id="ssclRateInput" class="inline-rate" value="0" min="0" max="10" step="0.5" oninput="recalc()" /></span>
+          </td>
+          <td id="ssclAmount">Rs. 0.00</td>
+        </tr>
+        <tr class="grand-total">
+          <td>Grand Total</td>
+          <td id="grandTotal">Rs. 0.00</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ACCOUNTING SYNC BANNER -->
+    <div class="accounting-sync-banner">
+      <div>
+        <strong>Accounting System Linked:</strong>
+        <span id="syncStatusDesc">Click "Post to Accounting" to record this invoice in General Ledger &amp; Receivables.</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="sync-btn-primary" onclick="syncToAccounting(true)">☁ Sync to Accounting</button>
+        <a href="accounting.html" class="sync-btn-link">Open Accounting Ledger →</a>
+      </div>
+    </div>
+
+    <!-- PAYMENT INSTRUCTIONS -->
+    <div class="payment-section">
+      <div class="payment-title">Payment Instructions</div>
+      <div class="payment-grid">
+        <div class="payment-block">
+          <div class="payment-subtitle">Cheque / Cash</div>
+          <div class="payment-detail"><span class="label">Payee</span><span class="detail-val" contenteditable="true" id="payChequePayee">GTV Lanka Private Limited</span></div>
+          <div class="payment-detail"><span class="label">Cheques</span><span class="detail-val" contenteditable="true">Crossed "A/C Payee Only"</span></div>
+          <div class="payment-detail"><span class="label">Receipt Email</span><span class="detail-val" contenteditable="true" id="payEmail">gtvlankadigital@gmail.com</span></div>
+        </div>
+        <div class="payment-block">
+          <div class="payment-subtitle">Direct Deposit / Bank Transfer</div>
+          <div class="payment-detail"><span class="label">Bank</span><span class="detail-val" contenteditable="true" id="payBankName">Commercial Bank / DFCC Bank</span></div>
+          <div class="payment-detail"><span class="label">Account Name</span><span class="detail-val" contenteditable="true" id="payAccName">GTV Lanka Private Limited</span></div>
+          <div class="payment-detail"><span class="label">Account No.</span><span class="detail-val" contenteditable="true" id="payAccNo">000000000000</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="footer-layout">
+        <div class="footer-terms">
+          <div class="terms-title">License &amp; Billing Terms</div>
+          <div>1. Software license keys remain bound to the authorized domain and expiry term stated above.</div>
+          <div>2. This is a computer-generated invoice issued by GTV Lanka Digital Software Solutions (GTV Lanka Private Limited).</div>
+        </div>
+        <div class="footer-signatory">
+          <div class="signature-box">
+            <div class="signature-line"></div>
+            <div class="signatory-name" contenteditable="true" id="sigName">Authorized Signatory</div>
+            <div class="signatory-title" contenteditable="true" id="sigTitle">Director / Operations</div>
+            <div class="signatory-org" id="sigOrg">GTV Lanka Private Limited</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const LEDGER_STORAGE = "gtv_issued_licenses_ledger_v1";
+  const ACCOUNTING_STORAGE = "gtv_accounting_data_v1";
+
+  const SOFTWARE_ITEMS = [
+    "CORE — Core Platform Software License",
+    "API — Software & REST API License",
+    "KOKO — Koko 3x & COD Lock Module",
+    "DISP — Marketing Dispatcher & WA Bot",
+    "POS — Billing & Point of Sale Module",
+    "FULL — All Modules Bundle License",
+    "Setup, Deployment & Onboarding",
+    "Annual License Renewal & Support",
+    "Cloud Hosting & Server Maintenance",
+    "Custom Development / Integration"
+  ];
+
+  let currentGrandTotal = 0;
+  let currentTaxTotal = 0;
+  let currentSubtotal = 0;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  function parseNumber(txt) {
+    const n = parseFloat(String(txt || "").replace(/[^0-9.-]/g, ""));
+    return Number.isNaN(n) ? 0 : n;
+  }
+
+  function formatRs(n) {
+    return "Rs. " + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function numberToWords(num) {
+    if (num <= 0) return "Zero Rupees Only";
+    const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+    const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventh", "Eighty", "Ninety"];
+    tens[7] = "Seventy";
+    const twoDigits = n => n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? "-" + ones[n % 10] : "");
+    const threeDigits = n => {
+      const h = Math.floor(n / 100), r = n % 100;
+      return (h ? ones[h] + " Hundred" + (r ? " and " : "") : "") + (r ? twoDigits(r) : "");
+    };
+    const rupees = Math.floor(num), cents = Math.round((num - rupees) * 100);
+    const crore = Math.floor(rupees / 10000000);
+    const lakh = Math.floor((rupees % 10000000) / 100000);
+    const thousand = Math.floor((rupees % 100000) / 1000);
+    const rem = rupees % 1000;
+    let out = "";
+    if (crore) out += threeDigits(crore) + " Crore ";
+    if (lakh) out += threeDigits(lakh) + " Lakh ";
+    if (thousand) out += threeDigits(thousand) + " Thousand ";
+    if (rem) out += threeDigits(rem);
+    out = (out.trim() || "Zero") + " Rupees";
+    if (cents > 0) out += " and " + twoDigits(cents) + " Cents";
+    return out + " Only";
+  }
+
+  function createDropdown(selectedValue = "") {
+    const frag = document.createDocumentFragment();
+    const sel = document.createElement("select");
+    sel.className = "desc-select";
+    const opt0 = new Option("Select Software / Service...", "");
+    sel.appendChild(opt0);
+    SOFTWARE_ITEMS.forEach(item => {
+      const o = new Option(item, item);
+      if (item === selectedValue) o.selected = true;
+      sel.appendChild(o);
+    });
+    if (selectedValue && !SOFTWARE_ITEMS.includes(selectedValue)) {
+      const custom = new Option(selectedValue, selectedValue);
+      custom.selected = true;
+      sel.appendChild(custom);
+    }
+    const span = document.createElement("span");
+    span.className = "print-desc-text";
+    span.textContent = selectedValue || "";
+    sel.addEventListener("change", () => {
+      sel.closest(".desc-cell").setAttribute("data-value", sel.value);
+      span.textContent = sel.value;
+      recalc();
+    });
+    frag.appendChild(sel);
+    frag.appendChild(span);
+    return frag;
+  }
+
+  function initDropdowns() {
+    document.querySelectorAll(".desc-cell").forEach(cell => {
+      if (!cell.querySelector("select")) {
+        const val = cell.getAttribute("data-value") || "";
+        const note = cell.querySelector(".sub-note");
+        const dd = createDropdown(val);
+        if (note) cell.insertBefore(dd, note);
+        else cell.appendChild(dd);
+      }
+    });
+  }
+
+  function addRow(desc = "", qty = 1, term = 1, price = 0, noteText = "Module / service details") {
+    const tbody = document.querySelector("#lineItemsTable tbody");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="desc-cell" data-value="${desc}"><span class="sub-note" contenteditable="true">${noteText}</span></td>
+      <td class="num" contenteditable="true" oninput="recalc()">${qty}</td>
+      <td class="num" contenteditable="true" oninput="recalc()">${term}</td>
+      <td class="num" contenteditable="true" oninput="recalc()">${Number(price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td class="num">0.00</td>
+      <td class="action-col"><button type="button" class="delete-btn" onclick="deleteRow(this)">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+    const cell = tr.querySelector(".desc-cell");
+    cell.insertBefore(createDropdown(desc), cell.querySelector(".sub-note"));
+    recalc();
+  }
+
+  function deleteRow(btn) {
+    btn.closest("tr").remove();
+    recalc();
+  }
+
+  function recalc() {
+    let sub = 0;
+    document.querySelectorAll("#lineItemsTable tbody tr").forEach(row => {
+      const qty = parseNumber(row.cells[1].textContent);
+      const term = parseNumber(row.cells[2].textContent);
+      const price = parseNumber(row.cells[3].textContent);
+      const total = qty * term * price;
+      row.cells[4].textContent = total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      sub += total;
+    });
+    const discount = parseNumber(document.getElementById("discountInput").textContent);
+    const netBase = Math.max(0, sub - discount);
+    const vatRate = Math.max(0, parseFloat(document.getElementById("vatRateInput").value) || 0);
+    const ssclRate = Math.max(0, parseFloat(document.getElementById("ssclRateInput").value) || 0);
+    const vat = Math.round(netBase * (vatRate / 100));
+    const sscl = Math.round(netBase * (ssclRate / 100));
+    const grand = netBase + vat + sscl;
+
+    currentSubtotal = sub;
+    currentTaxTotal = vat + sscl;
+    currentGrandTotal = grand;
+
+    document.getElementById("vatRateLabel").textContent = vatRate;
+    document.getElementById("ssclRateLabel").textContent = ssclRate;
+    document.getElementById("subtotalAmount").textContent = formatRs(sub);
+    document.getElementById("vatAmount").textContent = formatRs(vat);
+    document.getElementById("ssclAmount").textContent = formatRs(sscl);
+    document.getElementById("grandTotal").textContent = formatRs(grand);
+    document.getElementById("amountInWords").textContent = numberToWords(grand);
+  }
+
+  function loadAccountingData() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ACCOUNTING_STORAGE) || "null");
+      if (raw && Array.isArray(raw.invoices)) return raw;
+    } catch (e) {}
+    return { invoices: [], ledger: [], bankTx: [], reconciliation: { openingBalance: 0, receipts: 0, bankBalance: 0, deposits: 0, charges: 0 } };
+  }
+
+  function generateNextInvoiceNo() {
+    const acc = loadAccountingData();
+    let maxNum = 0;
+    acc.invoices.forEach(inv => {
+      const m = String(inv.invoiceNo || "").match(/(\d{3,6})$/);
+      if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+    });
+    const nextNo = "GTV/INV/" + String(maxNum + 1).padStart(4, "0");
+    document.getElementById("invoiceNo").textContent = nextNo;
+    const today = new Date();
+    const due = new Date(today.getTime() + 7 * 86400000);
+    document.getElementById("invoiceDate").textContent = today.toISOString().slice(0, 10);
+    document.getElementById("dueDate").textContent = due.toISOString().slice(0, 10);
+    showToast("Generated " + nextNo);
+  }
+
+  function syncToAccounting(notify = false) {
+    recalc();
+    const invoiceNo = document.getElementById("invoiceNo").textContent.trim() || "GTV/INV/0001";
+    const date = document.getElementById("invoiceDate").textContent.trim() || new Date().toISOString().slice(0, 10);
+    const dueDate = document.getElementById("dueDate").textContent.trim();
+    const status = document.getElementById("paymentStatus").textContent.trim().toUpperCase();
+    const client = document.getElementById("customerName").textContent.trim();
+    const email = document.getElementById("customerEmail").textContent.trim();
+    const phone = document.getElementById("customerPhone").textContent.trim();
+    const regNo = document.getElementById("customerRegNo").textContent.trim();
+    const systemDomain = document.getElementById("customerSystemDomain").textContent.trim();
+
+    if (currentGrandTotal <= 0) {
+      if (notify) showToast("Grand Total must be greater than 0.");
+      return;
+    }
+
+    const acc = loadAccountingData();
+    const existingIdx = acc.invoices.findIndex(i => i.invoiceNo === invoiceNo);
+    const existing = existingIdx >= 0 ? acc.invoices[existingIdx] : null;
+    const paidAmount = status === "PAID" ? currentGrandTotal : (existing ? Number(existing.paidAmount || 0) : 0);
+
+    const invRecord = {
+      id: existing ? existing.id : "inv_" + Date.now(),
+      invoiceNo,
+      date,
+      dueDate,
+      client,
+      email,
+      phone,
+      regNo,
+      systemDomain,
+      subtotal: currentSubtotal,
+      tax: currentTaxTotal,
+      total: currentGrandTotal,
+      paidAmount,
+      status: paidAmount >= currentGrandTotal ? "PAID" : (paidAmount > 0 ? "PARTIAL" : "UNPAID")
+    };
+
+    if (existingIdx >= 0) acc.invoices[existingIdx] = invRecord;
+    else acc.invoices.unshift(invRecord);
+
+    // Sync General Ledger Sales entry
+    const glIdx = acc.ledger.findIndex(r => r.invoiceNo === invoiceNo && r.type === "Software Revenue");
+    const glEntry = {
+      id: glIdx >= 0 ? acc.ledger[glIdx].id : "gl_" + Date.now(),
+      date,
+      invoiceNo,
+      category: "Software & License Revenue",
+      desc: `Invoice ${invoiceNo} — ${client} (${systemDomain})`,
+      type: "Software Revenue",
+      debit: 0,
+      credit: currentGrandTotal,
+      tax: currentTaxTotal
+    };
+    if (glIdx >= 0) acc.ledger[glIdx] = glEntry;
+    else acc.ledger.unshift(glEntry);
+
+    localStorage.setItem(ACCOUNTING_STORAGE, JSON.stringify(acc));
+    document.getElementById("syncStatusDesc").textContent = `${invoiceNo} (${formatRs(currentGrandTotal)}) synced to Accounting.`;
+    if (notify) showToast(`Posted ${invoiceNo} (${formatRs(currentGrandTotal)}) to Accounting!`);
+  }
+
+  function populateLicensePicker() {
+    const sel = document.getElementById("licenseImportSelect");
+    try {
+      const items = JSON.parse(localStorage.getItem(LEDGER_STORAGE) || "[]");
+      items.forEach((item, idx) => {
+        const label = `${item.system} (${item.module}) — ${item.client || item.domain}`;
+        sel.appendChild(new Option(label, String(idx)));
+      });
+    } catch (e) {}
+  }
+
+  function importSelectedLicense() {
+    const idx = document.getElementById("licenseImportSelect").value;
+    if (idx === "") return;
+    try {
+      const items = JSON.parse(localStorage.getItem(LEDGER_STORAGE) || "[]");
+      const item = items[Number(idx)];
+      if (!item) return;
+      document.getElementById("customerName").textContent = item.client || "Client";
+      document.getElementById("customerEmail").textContent = item.email || "—";
+      document.getElementById("customerPhone").textContent = item.phone || "—";
+      document.getElementById("customerRegNo").textContent = item.regNo || "—";
+      document.getElementById("customerSystemDomain").textContent = `${item.system} (${item.module}) • ${item.domain} • exp ${item.expires}`;
+      showToast("Loaded licensee details from License Studio.");
+    } catch (e) {}
+  }
+
+  function buildInvoiceShareText() {
+    recalc();
+    const invNo = document.getElementById("invoiceNo").textContent.trim();
+    const date = document.getElementById("invoiceDate").textContent.trim();
+    const due = document.getElementById("dueDate").textContent.trim();
+    const status = document.getElementById("paymentStatus").textContent.trim();
+    const client = document.getElementById("customerName").textContent.trim();
+    const sysDom = document.getElementById("customerSystemDomain").textContent.trim();
+    const subUnit = document.getElementById("supSubUnit")?.textContent.trim() || "GTV Lanka Digital Software Solutions";
+    const company = document.getElementById("supCompany")?.textContent.trim() || "GTV Lanka Private Limited";
+    const bank = document.getElementById("payBankName")?.textContent.trim() || "";
+    const accNo = document.getElementById("payAccNo")?.textContent.trim() || "";
+
+    const lines = [];
+    document.querySelectorAll("#lineItemsTable tbody tr").forEach((row, i) => {
+      const sel = row.querySelector(".desc-select");
+      const desc = (sel && sel.value) || row.querySelector(".print-desc-text")?.textContent.trim() || "Software Item";
+      const qty = row.cells[1].textContent.trim();
+      const total = row.cells[4].textContent.trim();
+      lines.push(`${i + 1}. ${desc} (x${qty}) — Rs. ${total}`);
+    });
+
+    return [
+      `INVOICE ${invNo} — ${subUnit} (${company})`,
+      `Date: ${date} | Due: ${due} | Status: ${status}`,
+      `Billed To: ${client}`,
+      `System / Domain: ${sysDom}`,
+      ``,
+      `Items:`,
+      ...lines,
+      ``,
+      `Subtotal: ${formatRs(currentSubtotal)}`,
+      `Tax (VAT + SSCL): ${formatRs(currentTaxTotal)}`,
+      `Grand Total: ${formatRs(currentGrandTotal)}`,
+      ``,
+      `Bank Transfer: ${bank} | Acc No: ${accNo}`
+    ].join("\n");
+  }
+
+  function sendInvoiceWhatsApp() {
+    const rawPhone = (document.getElementById("customerPhone").textContent || "").replace(/\D/g, "");
+    const text = buildInvoiceShareText();
+    const url = rawPhone.length >= 7
+      ? `https://wa.me/${rawPhone}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+    showToast("Opening WhatsApp with invoice summary...");
+  }
+
+  function sendInvoiceEmail() {
+    const email = (document.getElementById("customerEmail").textContent || "").trim();
+    const invNo = document.getElementById("invoiceNo").textContent.trim();
+    const subUnit = document.getElementById("supSubUnit")?.textContent.trim() || "GTV Lanka Digital Software Solutions";
+    const subject = `Invoice ${invNo} — ${subUnit}`;
+    const body = buildInvoiceShareText();
+    window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    showToast("Opening email client with invoice...");
+  }
+
+  function printInvoice() {
+    recalc();
+    const invNo = (document.getElementById("invoiceNo").textContent || "GTV_INV").replace(/[^a-z0-9]/gi, "_");
+    const client = (document.getElementById("customerName").textContent || "Client").replace(/[^a-z0-9]/gi, "_");
+    const orig = document.title;
+    document.title = `GTV_Invoice_${invNo}_${client}`;
+    window.print();
+    setTimeout(() => { document.title = orig; }, 400);
+  }
+
+  function applyStudioSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem("gtv_studio_settings_v1") || "null");
+      if (!s) return;
+      if (s.companyName) {
+        document.getElementById("supCompany").textContent = s.companyName;
+        document.getElementById("payChequePayee").textContent = s.companyName;
+        document.getElementById("sigOrg").textContent = s.companyName;
+      }
+      if (s.subUnitName) document.getElementById("supSubUnit").textContent = s.subUnitName;
+      if (s.companyAddress) document.getElementById("supAddress").textContent = s.companyAddress;
+      if (s.companyEmail || s.companyPhone) {
+        document.getElementById("supContact").textContent = [s.companyEmail, s.companyPhone].filter(Boolean).join(" • ");
+      }
+      if (s.companyEmail) document.getElementById("payEmail").textContent = s.companyEmail;
+      if (s.companyBrn) document.getElementById("supBrn").textContent = s.companyBrn;
+      if (s.bankName) document.getElementById("payBankName").textContent = s.bankName;
+      if (s.bankAccName) document.getElementById("payAccName").textContent = s.bankAccName;
+      if (s.bankAccNo) document.getElementById("payAccNo").textContent = s.bankAccNo;
+      if (s.signatoryName) document.getElementById("sigName").textContent = s.signatoryName;
+      if (s.signatoryTitle) document.getElementById("sigTitle").textContent = s.signatoryTitle;
+      if (typeof s.defaultVat === "number") document.getElementById("vatRateInput").value = s.defaultVat;
+      if (typeof s.defaultSscl === "number") document.getElementById("ssclRateInput").value = s.defaultSscl;
+      if (s.invoicePrefix) document.getElementById("invoiceNo").textContent = s.invoicePrefix + "0001";
+    } catch (e) {}
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const today = new Date();
+    const due = new Date(today.getTime() + 7 * 86400000);
+    document.getElementById("invoiceDate").textContent = today.toISOString().slice(0, 10);
+    document.getElementById("dueDate").textContent = due.toISOString().slice(0, 10);
+    applyStudioSettings();
+    initDropdowns();
+    populateLicensePicker();
+    recalc();
+  });
+</script>
+</body>
+</html>

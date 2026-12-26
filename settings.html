@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; img-src 'self' data: https:; object-src 'none'; base-uri 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Protected Settings Vault — GTV Lanka Digital Software Solutions</title>
+  <style>
+    :root {
+      --bg: #0E0F12;
+      --surface: #17191E;
+      --surface-soft: #1F2229;
+      --border: #2C303A;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --gold: #E5B84B;
+      --gold-dark: #C89B2E;
+      --green: #22C55E;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --rose: #FB7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 84px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 60px;
+    }
+    header {
+      background: #08090B;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 36px; height: 36px; object-fit: contain; border-radius: 8px; background: #FFF; padding: 2px; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.05em; color: var(--gold); }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn.gold { background: var(--gold); color: #111111; border-color: var(--gold); }
+    .btn.gold:hover { background: var(--gold-dark); }
+    .btn.danger { border-color: rgba(251, 113, 133, 0.4); color: var(--rose); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .badge.warn { background: var(--rose-bg); color: var(--rose); border-color: rgba(251, 113, 133, 0.3); }
+
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .lock-screen {
+      max-width: 480px;
+      margin: 60px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      text-align: center;
+    }
+    h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: #FFFFFF; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 820px) { .form-grid, .form-grid-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 5px; text-align: left; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .field input, .field select {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--gold); }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 100px 80px 1.1fr 1.4fr 1.1fr 110px 40px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 860px) { .item-row { grid-template-columns: 1fr; padding: 12px 0; } }
+    .item-row input {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      width: 100%;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111318;
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* SECTION 7: HOME PAGE EDITOR */
+    .hp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .hp-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hp-tab.active { background: var(--gold); color: #111111; border-color: var(--gold); }
+    .hp-subcard {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hp-subcard h3 { font-size: 13.5px; color: var(--gold); margin-bottom: 10px; }
+    .hp-check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .hp-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .hp-check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; }
+    .hp-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #101216;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .field textarea {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      resize: vertical;
+    }
+    .field textarea:focus { border-color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="assets/Logo.jpg" alt="GTV Lanka Logo" />
+      <div>
+        <div class="brand-title">STUDIO SETTINGS VAULT</div>
+        <div class="brand-sub">AES-256-GCM Encrypted • PBKDF2-SHA256 (250k) • Auto-Lock Protected</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <span id="secStatusBadge" class="badge warn">🔒 Vault Locked</span>
+      <a class="btn" href="license-generator.html">🔑 License Studio</a>
+      <a class="btn" href="shop-manager.html">🛍️ Shop</a>
+      <a class="btn" href="invoice.html">🧾 Invoice</a>
+      <a class="btn" href="accounting.html">📊 Accounting</a>
+      <a class="btn" id="homeEditorHeaderBtn" style="display:none;" href="#homePageEditorSection">🌐 Home Page Editor</a>
+      <button type="button" id="lockBtn" class="btn danger" style="display:none;" onclick="lockVault('Vault locked.')">🔒 Lock Now</button>
+      <button type="button" id="saveHeaderBtn" class="btn gold" style="display:none;" onclick="saveAllSettings()">💾 Save Vault</button>
+    </div>
+  </header>
+
+  <!-- LOCK / SETUP SCREEN -->
+  <div id="lockScreen" class="lock-screen">
+    <div style="font-size:36px; margin-bottom:10px;">🛡️</div>
+    <h2 id="lockTitle" style="font-size:20px; margin-bottom:6px;">Unlock Studio Settings Vault</h2>
+    <p id="lockSub" class="sub">Enter your Master Passphrase to decrypt company, bank, and Store API credentials.</p>
+    <form onsubmit="handleUnlockOrSetup(event)" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="field">
+        <label>Master Passphrase (Min 10 characters)</label>
+        <input type="password" id="masterPassInput" required minlength="10" autocomplete="off" placeholder="Enter strong passphrase..." />
+      </div>
+      <div class="field" id="confirmPassWrap" style="display:none;">
+        <label>Confirm Master Passphrase</label>
+        <input type="password" id="masterPassConfirm" minlength="10" autocomplete="off" placeholder="Re-enter passphrase..." />
+      </div>
+      <div id="lockError" style="display:none; color:var(--rose); font-size:12.5px; font-weight:700;"></div>
+      <button type="submit" class="btn gold" style="width:100%; justify-content:center; padding:11px;" id="unlockSubmitBtn">🔓 Unlock Vault</button>
+    </form>
+  </div>
+
+  <!-- PROTECTED SETTINGS CONTENT (Hidden until decrypted) -->
+  <div id="vaultContent" class="container" style="display:none;">
+    <section class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-color:rgba(34,197,94,0.35);">
+      <div>
+        <strong style="color:var(--green);">✓ AES-256-GCM Session Active</strong>
+        <span style="font-size:12px; color:var(--muted); margin-left:8px;">Auto-locks after <span id="idleTimerText">5:00</span> of inactivity. API Token is never written to plaintext localStorage.</span>
+      </div>
+      <button type="button" class="btn" onclick="changeMasterPassphrase()">🔑 Change Passphrase</button>
+    </section>
+
+    <!-- 1. COMPANY PROFILE -->
+    <section class="card">
+      <h2>1. Company &amp; Registration Details</h2>
+      <p class="sub">Used across invoices, accounting headers, and studio configs.</p>
+      <div class="form-grid">
+        <div class="field"><label>Registered Company Name</label><input id="companyName" type="text" /></div>
+        <div class="field"><label>Sub-Unit / Brand Name</label><input id="subUnitName" type="text" /></div>
+        <div class="field"><label>BRN / Registration No.</label><input id="companyBrn" type="text" /></div>
+        <div class="field"><label>Official Email</label><input id="companyEmail" type="email" /></div>
+        <div class="field"><label>Phone / WhatsApp</label><input id="companyPhone" type="text" /></div>
+        <div class="field"><label>Authorized Signatory</label><input id="signatoryName" type="text" /></div>
+        <div class="field"><label>Signatory Title</label><input id="signatoryTitle" type="text" /></div>
+        <div class="field full"><label>Registered Address</label><input id="companyAddress" type="text" /></div>
+      </div>
+    </section>
+
+    <!-- 2. BANK & TAX DEFAULTS -->
+    <section class="card">
+      <h2>2. Bank Details, Invoice &amp; Sri Lanka Tax Defaults</h2>
+      <p class="sub">Account number is masked by default. Pre-fills Payment Instructions and Tax rates on new invoices.</p>
+      <div class="form-grid">
+        <div class="field"><label>Bank Name(s)</label><input id="bankName" type="text" /></div>
+        <div class="field"><label>Account Name</label><input id="bankAccName" type="text" /></div>
+        <div class="field">
+          <label>Account Number</label>
+          <div style="display:flex; gap:6px;">
+            <input id="bankAccNo" type="password" style="flex:1;" />
+            <button type="button" class="btn" style="padding:6px 10px;" onclick="toggleFieldMask('bankAccNo')">👁</button>
+          </div>
+        </div>
+        <div class="field"><label>Invoice No. Prefix</label><input id="invoicePrefix" type="text" /></div>
+        <div class="field"><label>Default VAT Rate (%)</label><input id="defaultVat" type="number" min="0" max="50" step="0.5" /></div>
+        <div class="field"><label>Default SSCL Rate (%)</label><input id="defaultSscl" type="number" min="0" max="10" step="0.5" /></div>
+      </div>
+    </section>
+
+    <!-- 3. STORE API CONNECTION -->
+    <section class="card">
+      <h2>3. cPanel Store API Connection (gtvlanka.lk)</h2>
+      <p class="sub">Encrypted at rest with AES-256-GCM. Only held in active session memory while unlocked.</p>
+      <div class="form-grid-2">
+        <div class="field"><label>Store API Base URL</label><input id="storeApiUrl" type="text" placeholder="https://gtvlanka.lk" /></div>
+        <div class="field">
+          <label>Admin API Token</label>
+          <div style="display:flex; gap:6px;">
+            <input id="storeAdminToken" type="password" autocomplete="off" placeholder="ADMIN_TOKEN set in cPanel" style="flex:1;" />
+            <button type="button" class="btn" style="padding:6px 10px;" onclick="toggleFieldMask('storeAdminToken')">👁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SYSTEM PRESETS & PRODUCTS -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <h2>4. System Presets &amp; Product Catalog</h2>
+          <p class="sub" style="margin-bottom:0;">Edit system codes, module scopes, and LKR pricing.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="addProductRow()">+ Add System / Product</button>
+        </div>
+      </div>
+      <div id="productsList"></div>
+    </section>
+
+    <!-- 5. ENCRYPTED BACKUP / RESET -->
+    <section class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h2 style="margin-bottom:2px;">5. Encrypted Vault Backup &amp; Reset</h2>
+        <p class="sub" style="margin-bottom:0;">Export an AES-256-GCM encrypted backup (<code>.gtvvault.json</code>) or reset defaults.</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="exportEncryptedVault()">⬇ Export Encrypted Vault</button>
+        <label class="btn" style="cursor:pointer;">⬆ Import Encrypted Vault<input type="file" accept=".json" style="display:none;" onchange="importEncryptedVault(this.files[0]); this.value='';" /></label>
+        <button type="button" class="btn danger" onclick="resetDefaults()">↺ Reset Defaults</button>
+        <button type="button" class="btn gold" onclick="saveAllSettings()">💾 Save Vault</button>
+      </div>
+    </section>
+
+    <!-- 6. ZERO-DOWNTIME SYSTEM UPDATER ENGINE -->
+    <section class="card" id="updaterSection">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 style="margin-bottom:0;">6. ⚡ Zero-Downtime System Updater Engine</h2>
+            <span class="badge" style="background:rgba(99,102,241,0.16); color:#a5b4fc; border-color:rgba(99,102,241,0.4);">cPanel &amp; Localhost Ready</span>
+          </div>
+          <p class="sub" style="margin:4px 0 0;">Hot-swap new code and releases seamlessly with automated syntax checking, zero-downtime Phusion Passenger rolling reloads (<code>tmp/restart.txt</code>), and instant rollback safety.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="refreshUpdaterStatus()">🔄 Refresh Status</button>
+          <button type="button" class="btn" onclick="takeUpdaterSnapshot()">🛡️ Take Data Snapshot</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:14px;">
+        <div style="background:rgba(15,23,42,0.55); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+          <div style="font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase;">Application &amp; Runtime</div>
+          <div id="updRuntime" style="font-size:13px; font-weight:700; margin-top:4px;">Not connected</div>
+        </div>
+        <div style="background:rgba(15,23,42,0.55); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+          <div style="font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase;">Zero-Downtime Trigger</div>
+          <div id="updTrigger" style="font-size:13px; font-weight:700; color:var(--green); margin-top:4px;">tmp/restart.txt (Passenger)</div>
+        </div>
+        <div style="background:rgba(15,23,42,0.55); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+          <div style="font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase;">Rollback Protection</div>
+          <div id="updRollback" style="font-size:13px; font-weight:700; margin-top:4px;">Auto-created before hot-swap</div>
+        </div>
+        <div style="background:rgba(15,23,42,0.55); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+          <div style="font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase;">Live Store Data</div>
+          <div id="updDataStats" style="font-size:13px; font-weight:700; margin-top:4px;">—</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(15,23,42,0.4); border:1px dashed var(--border); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:12px;">
+        <strong style="color:var(--text);">🛡️ Zero Data Loss Guarantee:</strong>
+        <span style="color:var(--muted);">Hot-swapping strictly isolates and preserves:</span>
+        <span style="display:inline-flex; flex-wrap:wrap; gap:6px; margin-left:6px;">
+          <code>data/orders.json</code>
+          <code>data/products.json</code>
+          <code>.env</code>
+          <code>public/assets/</code>
+          <code>public/Logo.jpg</code>
+        </span>
+      </div>
+
+      <div class="form-grid-2" style="margin-bottom:14px;">
+        <div style="background:rgba(15,23,42,0.45); border:1px solid var(--border); border-radius:10px; padding:14px;">
+          <h3 style="font-size:14px; margin:0 0 4px;">📦 1. Prepare Release Package (.zip)</h3>
+          <p class="sub" style="margin-bottom:10px;">Package a clean release bundle directly from the running backend (excludes <code>node_modules</code>, staging, and backups).</p>
+          <div class="field" style="margin-bottom:10px;">
+            <label>Release Label (optional)</label>
+            <input id="updReleaseLabel" type="text" placeholder="e.g. v1.1.0-store-update" />
+          </div>
+          <button type="button" class="btn" style="width:100%; justify-content:center; background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.45); color:#6ee7b7;" onclick="downloadReleasePackage()">📦 Build &amp; Download Release (.zip)</button>
+        </div>
+
+        <div style="background:rgba(15,23,42,0.45); border:1px solid var(--border); border-radius:10px; padding:14px;">
+          <h3 style="font-size:14px; margin:0 0 4px;">📤 2. Upload &amp; Stage Update (.zip)</h3>
+          <p class="sub" style="margin-bottom:10px;">Upload a verified <code>.zip</code> update bundle to stage it for syntax-checked hot-swap deployment.</p>
+          <label id="updDropZone" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:1.5px dashed rgba(99,102,241,0.5); border-radius:10px; padding:18px 12px; cursor:pointer; text-align:center; background:rgba(99,102,241,0.06);">
+            <span style="font-size:20px;">📁</span>
+            <span style="font-size:12.5px; font-weight:700; color:#a5b4fc;">Click or Drop .zip Package</span>
+            <span style="font-size:11px; color:var(--muted);">Direct upload up to 25 MB • Auto syntax verification</span>
+            <input type="file" accept=".zip" style="display:none;" onchange="handleUpdaterZipFile(this.files[0]); this.value='';" />
+          </label>
+          <div id="updStagedText" style="font-size:11.5px; color:var(--muted); margin-top:8px; text-align:center;">No staged package currently in queue.</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="btn-row">
+          <button type="button" class="btn gold" id="updDeployBtn" onclick="deployHotSwap()">⚡ Deploy Zero-Downtime Hot-Swap Now</button>
+          <button type="button" class="btn danger" id="updRollbackBtn" onclick="rollbackLastSwap()" style="display:none;">↩ Rollback Last Swap</button>
+        </div>
+        <span id="updResultMsg" style="font-size:12px; color:var(--muted);">Zero-Downtime Trigger: <code>tmp/restart.txt</code> (Phusion Passenger / Localhost)</span>
+      </div>
+    </section>
+
+    <!-- 7. HOME PAGE EDITOR (index.html) -->
+    <section class="card" id="homePageEditorSection">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <div>
+          <h2>7. 🌐 Home Page Editor (<code>index.html</code>)</h2>
+          <p class="sub" style="margin-bottom:0;">Edit every section, text, image, link, header, logo, and footer for <code>gtvlanka.lk</code> &amp; <code>nexus.gtvlanka.lk</code>. Click <strong>Save Vault</strong> to apply to local preview.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="index.html" target="_blank" rel="noopener">👁 Preview <code>index.html</code> ↗</a>
+          <button type="button" class="btn danger" onclick="resetHomePageContent()">↺ Reset Page Defaults</button>
+          <button type="button" class="btn gold" onclick="saveAllSettings()">💾 Save Vault</button>
+        </div>
+      </div>
+
+      <div class="hp-toolbar">
+        <span>💡 <strong>Inline Links:</strong> Highlight any word(s) in a text box or textarea and click <strong>🔗 Link Selected Word</strong> (or write <code>[word](https://...)</code>).</span>
+        <button type="button" class="btn gold" style="padding:5px 11px; font-size:11.5px;" onmousedown="event.preventDefault(); insertInlineLinkOnFocusedField();">🔗 Link Selected Word</button>
+      </div>
+
+      <div id="hpSectionTabs" class="hp-tabs"></div>
+      <div id="hpSectionFields"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const VAULT_STORAGE = "gtv_studio_vault_aes256_v1";
+    const VAULT_DB_NAME = "gtv_studio_vault_db";
+    const VAULT_DB_STORE = "vault";
+    const PUBLIC_SETTINGS_STORAGE = "gtv_studio_settings_v1";
+    const SHOP_PRODUCTS_STORAGE = "gtv_shop_products_v1";
+    const STORE_CFG_STORAGE = "gtv_store_api_config_v1";
+    const PBKDF2_ITERS = 250000;
+    const IDLE_LOCK_MS = 5 * 60 * 1000;
+
+    function openVaultDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+        const req = indexedDB.open(VAULT_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(VAULT_DB_STORE)) db.createObjectStore(VAULT_DB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error("Failed to open IndexedDB"));
+      });
+    }
+
+    async function loadVaultRaw() {
+      try {
+        const db = await openVaultDB();
+        const val = await new Promise((resolve, reject) => {
+          const tx = db.transaction(VAULT_DB_STORE, "readonly");
+          const req = tx.objectStore(VAULT_DB_STORE).get(VAULT_STORAGE);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (val) return val;
+      } catch (e) {}
+      try {
+        return localStorage.getItem(VAULT_STORAGE);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveVaultRaw(rawStr) {
+      try {
+        const db = await openVaultDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(VAULT_DB_STORE, "readwrite");
+          tx.objectStore(VAULT_DB_STORE).put(rawStr, VAULT_STORAGE);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error("IndexedDB write failed"));
+        });
+        db.close();
+        try { localStorage.removeItem(VAULT_STORAGE); } catch (e) {}
+        return;
+      } catch (dbErr) {
+        localStorage.setItem(VAULT_STORAGE, rawStr);
+      }
+    }
+
+    const DEFAULT_SITE_CONTENT = {
+      seo: {
+        title: "GTV Lanka Nexus — AI-Driven Sales OS for WhatsApp Commerce",
+        description: "GTV Lanka Nexus by GTV Lanka Digital & GTV Lanka (Pvt) Ltd — An in-house AI-driven WhatsApp sales operating system delivering under-2-second replies, 5-step order capture, and verified delivery addresses.",
+        primaryDomain: "gtvlanka.lk",
+        nexusDomain: "nexus.gtvlanka.lk",
+        canonicalUrl: "https://nexus.gtvlanka.lk/",
+        ogImage: "https://gtvlanka.lk/assets/nexus-logo.jpg",
+        favicon: "assets/nexus-logo.jpg",
+        gaMeasurementId: "",
+        gaTrackingEnabled: false,
+        gaEcommerceEnabled: true,
+        gscVerificationToken: "",
+        gtmContainerId: "",
+        metaPixelId: "",
+        metaPageId: ""
+      },
+      header: {
+        logoUrl: "assets/nexus-logo.jpg",
+        brandPrefix: "GTV LANKA",
+        brandAccent: "NEXUS",
+        ctaText: "Book a Demo",
+        ctaHref: "#contact",
+        navLinks: [
+          { label: "Overview", href: "#about" },
+          { label: "Architecture", href: "#engines" },
+          { label: "Capabilities", href: "#capabilities" },
+          { label: "Director", href: "#director" },
+          { label: "Launch", href: "#timeline" },
+          { label: "Store", href: "#shop" }
+        ]
+      },
+      hero: {
+        eyebrowItems: ["AI Sales OS", "WhatsApp Commerce", "GTV Lanka Digital"],
+        title: "GTV LANKA NEXUS",
+        badge: "By GTV Lanka",
+        subline1: "GTV Lanka Digital Software Solutions · A Sub-Unit of GTV Lanka (Pvt) Ltd",
+        subline2: "[nexus.gtvlanka.lk](https://nexus.gtvlanka.lk) · [gtvlanka.lk](https://gtvlanka.lk) · Est. 2007 · Reg. PV 00214814",
+        tagline: "Turn every WhatsApp inquiry into a confirmed order in under two seconds.",
+        desc: "Operated exclusively in-house by GTV Lanka Digital for Sri Lankan brands. Instant multi-language replies, 5-step order capture, and verified delivery addresses — with zero Meta per-message fees.",
+        primaryBtnText: "Explore the system",
+        primaryBtnHref: "#capabilities",
+        storeBtnText: "Website & Software Store",
+        storeBtnHref: "#shop",
+        secondaryBtnText: "Request onboarding",
+        secondaryBtnHref: "#contact",
+        visualCornerTop: "NEXUS OS",
+        visualLogoUrl: "assets/nexus-logo.jpg",
+        visualSub: "24/7 Automated Sales Engine",
+        visualMeta: "“No customer left waiting. No sale lost to a slow reply.”",
+        visualPills: ["EN · සිංහල · Singlish · தமிழ்", "5-Day Launch"],
+        visualCornerBottom: "nexus.gtvlanka.lk"
+      },
+      marqueeItems: [
+        { text: "Under-2-Second Replies", active: true },
+        { text: "5-Step Order Funnel", active: true },
+        { text: "EN · SI · Singlish · TA", active: true },
+        { text: "SQLite Stock Sync", active: true },
+        { text: "1,000-Msg Group Bulk Pack", active: true },
+        { text: "99.9% Uptime", active: true },
+        { text: "Zero Meta Fees", active: true }
+      ],
+      popupBanner: {
+        enabled: false,
+        eyebrow: "✦ 5-DAY LAUNCH OFFER",
+        headline: "Launch Your 24/7 WhatsApp Sales Engine in 5 Days",
+        bodyText: "Zero Meta per-message fees, under-2-second EN/SI/Singlish/TA replies, and verified delivery addresses.",
+        promoCode: "NEXUS5DAY",
+        ctaLabel: "Book a Demo →",
+        ctaHref: "#contact",
+        imageUrl: "",
+        scrollTriggerPct: 35,
+        displayDelaySec: 4,
+        frequencyMode: "ONCE_PER_SESSION",
+        sections: {
+          hero: true,
+          engines: true,
+          capabilities: false,
+          shop: true,
+          contact: false
+        }
+      },
+      about: {
+        eyebrow: "Operational Overview",
+        title: "Managed in-house, *built for Sri Lankan commerce*",
+        pullQuote: "You don’t buy or wrestle with complex software — GTV Lanka Digital runs the entire Nexus engine for you.",
+        p1: "**GTV Lanka Nexus** is our dedicated AI-driven sales operating system for WhatsApp-first merchants, e-commerce brands, and high-growth agencies. Instead of forcing your team to learn new dashboards or pay per-conversation Meta fees, our team operates Nexus directly from our internal environment.",
+        p2: "Simply share your product copy, headlines, keywords, links, and visuals via our **HTML Content & Live Preview** workflow — and within **5 days**, your Standard WhatsApp or WhatsApp Business number is transformed into a 24/7 order-capturing machine.",
+        imageUrl: "assets/missed-opportunities.jpg"
+      },
+      stats: [
+        { num: "< 2s", label: "Unlimited Auto-Bot Reply" },
+        { num: "60K", label: "Monthly Group Reach" },
+        { num: "99.9%", label: "Protocol Uptime" },
+        { num: "LKR 0", label: "Extra Meta Fees" }
+      ],
+      heritage: {
+        eyebrow: "Parentage & Heritage",
+        title: "Backed by nearly two decades of *GTV Lanka craft*",
+        p1: "GTV Lanka Nexus is powered by **GTV Lanka Digital**, the digital marketing and automation arm of **GTV Lanka (Pvt) Ltd** — a trusted Sri Lankan media, broadcast, and digital solutions provider established in **January 2007**.",
+        p2: "By uniting GTV Lanka’s visual storytelling, 4:5 promotional banner design, and campaign strategy with real-time AI WhatsApp automation, Nexus bridges the gap between attracting attention on Facebook and Instagram and closing verified orders on WhatsApp.",
+        certCode: "PV 00214814",
+        certTitle: "GTV Lanka (Pvt) Ltd · Est. 2007",
+        certText: "Registered Private Limited Liability Company in Sri Lanka · Parent company of GTV Lanka Creation & GTV Lanka Digital."
+      },
+      sectors: {
+        eyebrow: "Who It Serves",
+        title: "Built for four high-velocity sectors",
+        subtitle: "Every brand receives dedicated AI tuning, banner optimization, and hands-on support from our in-house team.",
+        cards: [
+          { num: "01", name: "E-Commerce & Social Retail", desc: "Handle 50 to 1,000+ daily Facebook, Instagram & TikTok inquiries across Fashion, Electronics, Beauty, and Gourmet/FMCG." },
+          { num: "02", name: "Digital Advertisers & Agencies", desc: "Click-to-WhatsApp FB & TikTok campaigns with instant ad-creative attribution and zero night or weekend lead leakage." },
+          { num: "03", name: "Multi-Brand Entrepreneurs", desc: "Multi-workspace catalog isolation: run separate brands, currencies, stock counters, AI tone, and WhatsApp lines from one interface." },
+          { num: "04", name: "COD & Islandwide Couriers", desc: "Built for Prompt, Domex, Pronto, Koombiyo & Citypak — mandatory address capture cuts courier returns (RTO) by up to 85%." }
+        ],
+        extraLeftTitle: "Evergreen WhatsApp Groups — never “pensioned off”",
+        extraLeftBody: "Social media feed ads expire in 24–48 hours. In WhatsApp groups, your formatted posts and 1080×1350 catalogs remain permanently searchable — and our 24/7 AI answers questions and captures repeat orders months later.",
+        extraRightTitle: "Private Client Portal & Flexible Plans",
+        extraRightBody: "Each brand is provided with a dedicated workspace via [nexus.gtvlanka.lk/client-portal.html](https://nexus.gtvlanka.lk/client-portal.html). Begin with a plan featuring a reasonable monthly fee (plus an initial setup fee), or opt for the **Managed Sales Partner** plan — including a **Group Reach of 60,000**, an automated bot (**Auto-Bot**) for **Cash on Delivery (COD)** transactions, and **30 Facebook (FB) posts per month**."
+      },
+      engines: {
+        eyebrow: "System Architecture",
+        title: "Two engines, one seamless *sales pipeline*",
+        subtitle: "GTV Lanka Nexus pairs an always-on conversational AI sales engine with a managed broadcast, creative, and analytics cycle.",
+        engine1: {
+          imageUrl: "",
+          photoOpacity: 55,
+          overlayColor: "#0a0a0a",
+          overlayOpacity: 35,
+          visualName: "SALES ENGINE",
+          visualTag: "24/7 AI · 5-Step Funnel · SQLite",
+          label: "Core Engine 01",
+          title: "Autonomous *Order Capture*",
+          desc: "Every incoming WhatsApp message is acknowledged in under two seconds in the customer’s preferred language. Nexus guides buyers through a structured 5-step funnel: **Greeting & Catalog → Item Selection → Name Collection → Address Capture → Order Confirmation**.",
+          bullets: [
+            "Under-2-second 24/7 multi-language replies (EN, සිංහල, Singlish, தமிழ்)",
+            "5-step checkout capturing name, phone, delivery address & payment (COD / Bank Transfer)",
+            "Question interception & editable replies to prevent AI hallucination",
+            "Dedicated private workspace & SQLite real-time stock deduction",
+            "Multi-workspace catalog isolation with dedicated WhatsApp channels",
+            "Human-agent takeover whenever staff intervention is required"
+          ]
+        },
+        engine2: {
+          imageUrl: "",
+          photoOpacity: 55,
+          overlayColor: "#0a0a0a",
+          overlayOpacity: 35,
+          visualName: "GROWTH & SYNC",
+          visualTag: "Broadcast · Banners · Audits",
+          label: "Core Engine 02",
+          title: "Managed *Growth & Broadcast*",
+          desc: "Unifying WhatsApp, Facebook Business Pages, Instagram Business Accounts, and Email in a single managed system — turning captured leads into repeat buyers with zero manual effort.",
+          bullets: [
+            "Up to 60,000 monthly WhatsApp Group reach (2 daily runs across ~1,000 members)",
+            "Coordinated publishing across FB, IG, and WhatsApp during peak times in Sri Lanka",
+            "Self-service product & discount submission via **Client Intake Sheet 02**",
+            "Monthly refresh of up to 15 1080×1350 (4:5 portrait) promo banners",
+            "Deduplicated Excel (.xlsx) and CSV lead & member exports",
+            "30-day Sales Performance Audit with Facebook Ad attribution"
+          ]
+        }
+      },
+      director: {
+        portraitUrl: "assets/director-portrait.jpg",
+        photoOpacity: 60,
+        overlayColor: "#0a0a0a",
+        overlayOpacity: 25,
+        eyebrow: "Founder & Director",
+        title: "A personal promise *behind every system*",
+        quote: "A story is a perspective — and whether through cinema-grade cameras or instant AI conversations, my mission is to help Sri Lankan businesses connect with authenticity and speed.",
+        p1: "I am **Samantha Samaranayake**, Founder and Director of GTV Lanka (Pvt) Ltd. Over a 25+ year career spanning Director of Photography (DOP), photojournalism, studio TV production, live broadcast, and digital innovation, I have helped brands big and small turn attention into trust.",
+        p2: "Since founding GTV Lanka in 2007, we have made every client feel like our only client. With **GTV Lanka Nexus**, we bring that same personal accountability to WhatsApp commerce — ensuring you never lose a customer to a slow reply.",
+        name: "Samantha Samaranayake",
+        role: "Founder & Director · GTV Lanka (Pvt) Ltd",
+        profileBtnText: "View Director’s Profile",
+        profileBtnUrl: "https://uksamantha.blogspot.com/"
+      },
+      capabilities: {
+        eyebrow: "Capabilities",
+        title: "Everything required to close on WhatsApp",
+        subtitle: "From the first 2-second greeting to the 30-day revenue audit, every module is engineered and maintained in-house by GTV Lanka Digital.",
+        cards: [
+          { num: "01", name: "< 2s Multi-Language AI", desc: "Instant, natural responses 24/7 in English, Sinhala, Singlish, and Tamil — eliminating drop-offs caused by delayed manual replies.", tags: "24/7 auto-acknowledgement · Product Q&A · Related-item upsells" },
+          { num: "02", name: "5-Step Order Funnel", desc: "Structured conversational flow that captures item selection, quantity, customer name, phone, and verified delivery address.", tags: "Address validation · SQLite order logging · Automatic stock deduction" },
+          { num: "03", name: "Group Bulk Pack", desc: "Deliver 2 daily scheduled messages (1 engagement tip + 1 product promo) for ~2,000 daily touches and up to 60,000 monthly reach.", tags: "60 monthly runs · Morning briefings · Flash offers" },
+          { num: "04", name: "Live Inbox & Takeover", desc: "Sales reps receive instant audio chime alerts for new orders and complex questions, with Suggest Reply and seamless human takeover.", tags: "Audio chime alerts · Suggest Reply · Self-learning AI knowledge" },
+          { num: "05", name: "Client Intake & 4:5 Banners", desc: "Submit products, regular/discounted prices, and images via **Client Intake Sheet 02** with instant preview, media compression, and 15 monthly 1080×1350 banners.", tags: "Client Intake Sheet 02 · 15 monthly banners · Catalog updates" },
+          { num: "06", name: "Data Cleaning & Audits", desc: "Monthly deduplicated Excel (.xlsx) & CSV lead exports, plus a comprehensive 30-day performance and Facebook Ad attribution audit.", tags: ".xlsx & .csv exports · Funnel tuning · 30-day ROI report" },
+          { num: "07", name: "99.9% Baileys Uptime", desc: "Proactive WhatsApp Web protocol monitoring and automated session persistence — keeping your sales line active around the clock.", tags: "30s QR / 8-digit pairing · Session persistence · Zero Meta fees" }
+        ],
+        ctaNum: "08",
+        ctaTitle: "Flexible Plans & Managed Sales Partner",
+        ctaDesc: "Start with a reasonable monthly plan (plus an initial setup fee) or choose our Managed Sales Partner tier — 60,000 Group Reach, Auto-Bot for COD, and 30 FB posts/month.",
+        ctaBtnText: "Chat on WhatsApp",
+        ctaBtnUrl: "https://wa.me/94774416853"
+      },
+      timeline: {
+        eyebrow: "5-Day Launch",
+        title: "From content handoff to *live 24/7 sales*",
+        p1: "Because GTV Lanka Digital operates Nexus directly in-house, there is no software installation or complex setup on your end. We move from asset collection to live automation in five days.",
+        p2: "Once live, every 30-day cycle includes continuous uptime monitoring, banner refreshes, AI funnel tuning, and a full sales performance audit.",
+        steps: [
+          { title: "Onboarding & Asset Handoff", day: "Day 1", desc: "Provide your active WhatsApp number, product catalog & pricing, store FAQs & delivery rates (Colombo vs. Outstation, COD/Bank/Card), and optional Facebook ad/post links." },
+          { title: "30s WhatsApp Linking & Ingestion", day: "Days 1 – 2", desc: "Pair Standard WhatsApp or WhatsApp Business in 30 seconds via QR scan or 8-digit code (no Meta Business Manager approval needed) while we configure your 5-step funnel." },
+          { title: "AI, Multi-Language & Group Setup", day: "Days 2 – 3", desc: "Configure EN/SI/Singlish/TA replies, SQLite order logging, related-product suggestions, and the 1,000-message Group Bulk Pack." },
+          { title: "Go-Live & Sales Rep Handover", day: "Days 4 – 5", desc: "Activate 24/7 under-2-second automation and conduct 1-on-1 training for your sales reps on Live Inbox alerts and human takeover." }
+        ]
+      },
+      shopHeader: {
+        eyebrow: "Website & Software Store",
+        title: "Order Websites, Nexus & *Software Systems*",
+        subtitle: "Choose either a managed GTV Lanka Nexus service plan or a standalone domain-licensed software system (websites, POS, and automation modules).",
+        standaloneText: "Open Standalone Store Page ↗",
+        standaloneUrl: "store.html"
+      },
+      contactFooter: {
+        eyebrow: "— GTV Lanka Digital · GTV Lanka (Pvt) Ltd —",
+        title: "LET’S *CONNECT*",
+        sub: "Stop losing orders to slow replies. Put GTV Lanka Nexus to work on your WhatsApp line.",
+        waBtnText: "Message +94 77 4416853",
+        waBtnUrl: "https://wa.me/94774416853",
+        emailText: "gtvlankadigital@gmail.com",
+        emailUrl: "mailto:gtvlankadigital@gmail.com",
+        fbText: "Facebook Page",
+        fbUrl: "https://web.facebook.com/nexus.gtvlanka.lk",
+        visitTitle: "Visit Us",
+        visitLine1: "85, 3rd Floor, Boralla Road",
+        visitLine2: "Depanama, Pannipitiya",
+        visitLine3: "Sri Lanka",
+        directTitle: "Direct Contact",
+        mobileLabel: "M / WhatsApp: +94 77 4416853",
+        mobileHref: "tel:+94774416853",
+        telLabel: "T: +94 114 165 118",
+        telHref: "tel:+94114165118",
+        email1: "gtvlankadigital@gmail.com",
+        email2: "info@gtvlanka.com",
+        ecoTitle: "Digital Ecosystem",
+        ecoLinks: [
+          { label: "nexus.gtvlanka.lk", url: "https://nexus.gtvlanka.lk" },
+          { label: "gtvlanka.lk", url: "https://gtvlanka.lk" },
+          { label: "facebook.com/nexus.gtvlanka.lk", url: "https://web.facebook.com/nexus.gtvlanka.lk" },
+          { label: "www.gtvlanka.com", url: "https://www.gtvlanka.com" },
+          { label: "uksamantha.blogspot.com", url: "https://uksamantha.blogspot.com/" }
+        ],
+        regCode: "REG. PV 00214814",
+        copyrightBrand: "GTV Lanka Nexus",
+        copyrightSuffix: "· Operated by GTV Lanka Digital · Parent: GTV Lanka (Pvt) Ltd",
+        establishedText: "Established 2007 · Incorporated 2019"
+      }
+    };
+
+    const DEFAULT_SETTINGS = {
+      companyName: "GTV Lanka Private Limited",
+      subUnitName: "GTV Lanka Digital Software Solutions",
+      companyBrn: "PV 00214814",
+      companyEmail: "gtvlankadigital@gmail.com",
+      companyPhone: "+94 77 4416853",
+      signatoryName: "Samantha Samaranayake",
+      signatoryTitle: "Founder & Director",
+      companyAddress: "85, 3rd Floor, Boralla Road, Depanama, Pannipitiya, Sri Lanka",
+      bankName: "Commercial Bank / DFCC Bank",
+      bankAccName: "GTV Lanka Private Limited",
+      bankAccNo: "000000000000",
+      invoicePrefix: "GTV/INV/",
+      defaultVat: 0,
+      defaultSscl: 0,
+      storeApiUrl: "https://gtvlanka.lk",
+      storeAdminToken: "",
+      products: [
+        { system: "NEXUS-OS", module: "FULL", name: "GTV Lanka Nexus — AI Sales OS", desc: "24/7 AI WhatsApp Sales OS (<2s replies, 5-step order capture, EN/SI/Singlish/TA).", price: 75000 },
+        { system: "NEXUS-OS", module: "DISP", name: "GTV Lanka Nexus — Managed Partner", desc: "Managed Sales Partner plan: 60,000 Group Reach, Auto-Bot for COD & 30 FB posts/month.", price: 95000 },
+        { system: "LUM-V3", module: "FULL", name: "LUMIÈRE GLOBAL (Full Suite)", desc: "Complete e-commerce platform, Koko 3x, COD lock, WhatsApp dispatcher & accounting.", price: 95000 },
+        { system: "FFL-V1", module: "POS", name: "Fresh & Fold Laundry System", desc: "Laundry POS, bill issuance, order tracking & customer notifications.", price: 65000 },
+        { system: "WA-AUTO", module: "DISP", name: "WhatsApp Sales Automation", desc: "Meta planner, automated WhatsApp sales bot & marketing campaign dispatcher.", price: 45000 }
+      ],
+      siteContent: JSON.parse(JSON.stringify(DEFAULT_SITE_CONTENT))
+    };
+
+    let activePassphrase = null;
+    let settings = null;
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
+    let idleDeadline = 0;
+    let idleTicker = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function b64Enc(bytes) {
+      let s = "";
+      new Uint8Array(bytes).forEach(b => s += String.fromCharCode(b));
+      return btoa(s);
+    }
+    function b64Dec(str) {
+      const bin = atob(str);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveAesKey(passphrase, saltBytes) {
+      const keyMat = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: saltBytes, iterations: PBKDF2_ITERS, hash: "SHA-256" },
+        keyMat,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptVaultObj(obj, passphrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(passphrase, salt);
+      const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+      return { v: 1, alg: "AES-256-GCM", kdf: "PBKDF2-SHA256", iters: PBKDF2_ITERS, salt: b64Enc(salt), iv: b64Enc(iv), data: b64Enc(cipher) };
+    }
+
+    async function decryptVaultObj(envelope, passphrase) {
+      const salt = b64Dec(envelope.salt);
+      const iv = b64Dec(envelope.iv);
+      const data = b64Dec(envelope.data);
+      const key = await deriveAesKey(passphrase, salt);
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function initLockUI() {
+      const hasVault = Boolean(await loadVaultRaw());
+      document.getElementById("lockTitle").textContent = hasVault ? "Unlock Studio Settings Vault" : "Create Master Passphrase";
+      document.getElementById("lockSub").textContent = hasVault
+        ? "Enter your Master Passphrase to decrypt company, bank, and Store API credentials."
+        : "First-time setup: set a strong passphrase (min 10 chars) to encrypt your settings with AES-256-GCM.";
+      document.getElementById("confirmPassWrap").style.display = hasVault ? "none" : "flex";
+      document.getElementById("unlockSubmitBtn").textContent = hasVault ? "🔓 Unlock Vault" : "🛡️ Initialize Encrypted Vault";
+
+      if (!window.crypto || !window.crypto.subtle) {
+        const errEl = document.getElementById("lockError");
+        errEl.textContent = "Web Crypto API (AES-256-GCM) is unavailable in this browser context. Open this page via https://, http://localhost, or a local file in a modern browser.";
+        errEl.style.display = "block";
+      }
+    }
+
+    async function handleUnlockOrSetup(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("lockError");
+      const submitBtn = document.getElementById("unlockSubmitBtn");
+      errEl.style.display = "none";
+
+      if (!window.crypto || !window.crypto.subtle) {
+        errEl.textContent = "Web Crypto API (AES-256-GCM) is unavailable in this browser context. Open via https:// or http://localhost.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      if (Date.now() < lockoutUntil) {
+        const secs = Math.ceil((lockoutUntil - Date.now()) / 1000);
+        errEl.textContent = `Too many failed attempts. Wait ${secs}s before retrying.`;
+        errEl.style.display = "block";
+        return;
+      }
+
+      const pass = document.getElementById("masterPassInput").value;
+      if (pass.length < 10) {
+        errEl.textContent = "Master Passphrase must be at least 10 characters.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      const rawVault = await loadVaultRaw();
+      const origBtnText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = rawVault ? "⏳ Decrypting Vault..." : "⏳ Encrypting Vault...";
+
+      try {
+        if (!rawVault) {
+          const confirmPass = document.getElementById("masterPassConfirm").value;
+          if (pass !== confirmPass) {
+            errEl.textContent = "Passphrases do not match.";
+            errEl.style.display = "block";
+            return;
+          }
+          let seed = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+          try {
+            const legacy = JSON.parse(localStorage.getItem(PUBLIC_SETTINGS_STORAGE) || "null");
+            if (legacy) seed = { ...seed, ...legacy };
+            const legacyApi = JSON.parse(localStorage.getItem(STORE_CFG_STORAGE) || "null");
+            if (legacyApi) {
+              if (legacyApi.url) seed.storeApiUrl = legacyApi.url;
+              if (legacyApi.token) seed.storeAdminToken = legacyApi.token;
+            }
+          } catch (err) {}
+
+          try {
+            activePassphrase = pass;
+            settings = seed;
+            await persistEncryptedVault();
+            enterUnlockedState();
+            showToast("Encrypted vault initialized!");
+          } catch (err) {
+            activePassphrase = null;
+            settings = null;
+            errEl.textContent = "Failed to initialize vault: " + (err && err.message ? err.message : String(err));
+            errEl.style.display = "block";
+          }
+          return;
+        }
+
+        try {
+          const envelope = JSON.parse(rawVault);
+          const decrypted = await decryptVaultObj(envelope, pass);
+          failedAttempts = 0;
+          activePassphrase = pass;
+          settings = { ...DEFAULT_SETTINGS, ...decrypted };
+          enterUnlockedState();
+          showToast("Vault unlocked.");
+        } catch (err) {
+          failedAttempts++;
+          if (failedAttempts >= 5) {
+            lockoutUntil = Date.now() + 30000;
+            errEl.textContent = "5 failed attempts. Locked for 30 seconds.";
+          } else if (opts.type === "color") {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; gap:8px; align-items:center;";
+        const col = document.createElement("input");
+        col.type = "color";
+        col.value = /^#[0-9a-f]{6}$/i.test(String(val || "")) ? val : "#0a0a0a";
+        col.style.cssText = "width:44px; height:38px; padding:2px; border-radius:8px; border:1px solid var(--border); background:var(--surface-soft); cursor:pointer;";
+        const txt = document.createElement("input");
+        txt.type = "text";
+        txt.style.flex = "1";
+        txt.value = val ?? "#0a0a0a";
+        col.addEventListener("input", e => { txt.value = e.target.value; onChange(e.target.value); });
+        txt.addEventListener("input", e => {
+          onChange(e.target.value);
+          if (/^#[0-9a-f]{6}$/i.test(e.target.value)) col.value = e.target.value;
+        });
+        row.appendChild(col);
+        row.appendChild(txt);
+        wrap.appendChild(row);
+      } else if (opts.type === "range") {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; gap:10px; align-items:center;";
+        const rng = document.createElement("input");
+        rng.type = "range";
+        rng.min = opts.min ?? 0;
+        rng.max = opts.max ?? 100;
+        rng.value = Number(val ?? 50);
+        rng.style.cssText = "flex:1; accent-color:var(--gold); cursor:pointer;";
+        const badge = document.createElement("span");
+        badge.style.cssText = "min-width:44px; text-align:right; font-size:12.5px; font-weight:700; color:var(--gold);";
+        badge.textContent = `${rng.value}%`;
+        rng.addEventListener("input", e => {
+          badge.textContent = `${e.target.value}%`;
+          onChange(Number(e.target.value));
+        });
+        row.appendChild(rng);
+        row.appendChild(badge);
+        wrap.appendChild(row);
+      } else {
+            errEl.textContent = `Incorrect passphrase (attempt ${failedAttempts}/5).`;
+          }
+          errEl.style.display = "block";
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origBtnText;
+      }
+    }
+
+    function enterUnlockedState() {
+      document.getElementById("masterPassInput").value = "";
+      document.getElementById("masterPassConfirm").value = "";
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("vaultContent").style.display = "flex";
+      document.getElementById("lockBtn").style.display = "inline-flex";
+      document.getElementById("saveHeaderBtn").style.display = "inline-flex";
+      document.getElementById("homeEditorHeaderBtn").style.display = "inline-flex";
+      const badge = document.getElementById("secStatusBadge");
+      badge.className = "badge";
+      badge.textContent = "🔓 Vault Unlocked";
+      try {
+        const shopProds = JSON.parse(localStorage.getItem(SHOP_PRODUCTS_STORAGE) || "null");
+        if (Array.isArray(shopProds) && shopProds.length) settings.products = shopProds;
+      } catch (e) {}
+      renderForm();
+      resetIdleTimer();
+      clearInterval(idleTicker);
+      idleTicker = setInterval(tickIdleTimer, 1000);
+    }
+
+    function lockVault(msg) {
+      activePassphrase = null;
+      settings = null;
+      clearInterval(idleTicker);
+      document.getElementById("storeAdminToken").value = "";
+      document.getElementById("bankAccNo").value = "";
+      document.getElementById("vaultContent").style.display = "none";
+      document.getElementById("lockBtn").style.display = "none";
+      document.getElementById("saveHeaderBtn").style.display = "none";
+      document.getElementById("homeEditorHeaderBtn").style.display = "none";
+      document.getElementById("lockScreen").style.display = "block";
+      const badge = document.getElementById("secStatusBadge");
+      badge.className = "badge warn";
+      badge.textContent = "🔒 Vault Locked";
+      initLockUI();
+      if (msg) showToast(msg);
+    }
+
+    function resetIdleTimer() {
+      idleDeadline = Date.now() + IDLE_LOCK_MS;
+    }
+
+    function tickIdleTimer() {
+      if (!activePassphrase) return;
+      const rem = Math.max(0, idleDeadline - Date.now());
+      const mins = Math.floor(rem / 60000);
+      const secs = Math.floor((rem % 60000) / 1000);
+      const el = document.getElementById("idleTimerText");
+      if (el) el.textContent = `${mins}:${String(secs).padStart(2, "0")}`;
+      if (rem <= 0) lockVault("Auto-locked due to inactivity.");
+    }
+
+    ["mousemove", "keydown", "click"].forEach(ev => {
+      document.addEventListener(ev, () => { if (activePassphrase) resetIdleTimer(); }, { passive: true });
+    });
+
+    function toggleFieldMask(id) {
+      const el = document.getElementById(id);
+      if (el) el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function renderForm() {
+      const fields = [
+        "companyName", "subUnitName", "companyBrn", "companyEmail", "companyPhone",
+        "signatoryName", "signatoryTitle", "companyAddress", "bankName",
+        "bankAccName", "bankAccNo", "invoicePrefix", "defaultVat", "defaultSscl",
+        "storeApiUrl", "storeAdminToken"
+      ];
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = settings[id] ?? "";
+      });
+      renderProducts();
+      renderHomePageEditor();
+    }
+
+    function renderProducts() {
+      const list = document.getElementById("productsList");
+      list.textContent = "";
+      (settings.products || []).forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        const makeInput = (val, placeholder, type, onChange) => {
+          const inp = document.createElement("input");
+          inp.type = type || "text";
+          inp.value = val ?? "";
+          inp.placeholder = placeholder;
+          inp.addEventListener("input", e => onChange(e.target.value));
+          return inp;
+        };
+        row.appendChild(makeInput(p.system, "System", "text", v => { p.system = v.toUpperCase(); }));
+        row.appendChild(makeInput(p.module, "Module", "text", v => { p.module = v.toUpperCase(); }));
+        row.appendChild(makeInput(p.name, "Product Name", "text", v => { p.name = v; }));
+        row.appendChild(makeInput(p.desc, "Description", "text", v => { p.desc = v; }));
+        row.appendChild(makeInput(p.htmlUrl || "", "Preview / HTML URL", "text", v => { p.htmlUrl = v.trim(); }));
+        row.appendChild(makeInput(p.price, "Price (LKR)", "number", v => { p.price = Number(v) || 0; }));
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn danger";
+        delBtn.style.padding = "7px 10px";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          settings.products.splice(idx, 1);
+          renderProducts();
+        });
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+    }
+
+    function addProductRow() {
+      settings.products.push({ system: "CUSTOM-V1", module: "CORE", name: "New Software System", desc: "Module description", price: 50000 });
+      renderProducts();
+    }
+
+    async function persistEncryptedVault() {
+      const envelope = await encryptVaultObj(settings, activePassphrase);
+      await saveVaultRaw(JSON.stringify(envelope));
+      try {
+        localStorage.setItem(SHOP_PRODUCTS_STORAGE, JSON.stringify(settings.products || []));
+      } catch (e) {
+        showToast("⚠️ Browser storage full for Shop Products (use smaller images or URLs).");
+      }
+      // Sync only non-secret public fields for invoice/storefront
+      try {
+        const publicCopy = { ...settings };
+        delete publicCopy.storeAdminToken;
+        localStorage.setItem(PUBLIC_SETTINGS_STORAGE, JSON.stringify(publicCopy));
+      } catch (e) {
+        showToast("⚠️ Browser storage full for public preview! Compress or use image URLs.");
+      }
+      try {
+        localStorage.setItem(STORE_CFG_STORAGE, JSON.stringify({
+          url: (settings.storeApiUrl || "").replace(/\/+$/, ""),
+          token: settings.storeAdminToken || ""
+        }));
+      } catch (e) {}
+    }
+
+    async function saveAllSettings() {
+      if (!activePassphrase || !settings) return;
+      const strFields = [
+        "companyName", "subUnitName", "companyBrn", "companyEmail", "companyPhone",
+        "signatoryName", "signatoryTitle", "companyAddress", "bankName",
+        "bankAccName", "bankAccNo", "invoicePrefix", "storeApiUrl", "storeAdminToken"
+      ];
+      strFields.forEach(id => {
+        settings[id] = (document.getElementById(id).value || "").trim();
+      });
+      settings.defaultVat = Math.max(0, parseFloat(document.getElementById("defaultVat").value) || 0);
+      settings.defaultSscl = Math.max(0, parseFloat(document.getElementById("defaultSscl").value) || 0);
+
+      await persistEncryptedVault();
+      showToast("Vault encrypted & saved (AES-256-GCM)!");
+    }
+
+    async function changeMasterPassphrase() {
+      const np = prompt("Enter new Master Passphrase (min 10 characters):");
+      if (!np || np.length < 10) {
+        showToast("Passphrase must be at least 10 characters.");
+        return;
+      }
+      activePassphrase = np;
+      await persistEncryptedVault();
+      showToast("Master Passphrase updated & vault re-encrypted.");
+    }
+
+    async function exportEncryptedVault() {
+      await saveAllSettings();
+      const raw = await loadVaultRaw();
+      const blob = new Blob([raw], { type: "application/json" });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = u;
+      a.download = "gtv-studio-settings.gtvvault.json";
+      a.click();
+      URL.revokeObjectURL(u);
+      showToast("Encrypted vault backup exported.");
+    }
+
+    function importEncryptedVault(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = async e => {
+        try {
+          const envelope = JSON.parse(e.target.result);
+          if (!envelope.salt || !envelope.iv || !envelope.data) throw new Error("Not a valid encrypted vault file");
+          const pass = prompt("Enter the Master Passphrase for this vault backup:");
+          if (!pass) return;
+          const decrypted = await decryptVaultObj(envelope, pass);
+          settings = { ...DEFAULT_SETTINGS, ...decrypted };
+          activePassphrase = pass;
+          await persistEncryptedVault();
+          renderForm();
+          showToast("Encrypted vault imported & decrypted!");
+        } catch (err) {
+          showToast("Failed to decrypt backup: " + err.message);
+        }
+      };
+      r.readAsText(file);
+    }
+
+    async function resetDefaults() {
+      if (!confirm("Reset all studio settings to factory defaults?")) return;
+      settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      await persistEncryptedVault();
+      renderForm();
+      showToast("Settings reset & re-encrypted.");
+    }
+
+    function getUpdaterConfig() {
+      const base = ((document.getElementById("storeApiUrl")?.value || settings?.storeApiUrl || "")).trim().replace(/\/+$/, "");
+      const token = (document.getElementById("storeAdminToken")?.value || settings?.storeAdminToken || "").trim();
+      if (!base || !token) {
+        throw new Error("Set Store API Base URL and Admin API Token in Section 3 first.");
+      }
+      return { base, token };
+    }
+
+    async function updaterFetch(path, opts = {}) {
+      const { base, token } = getUpdaterConfig();
+      const res = await fetch(base + path, {
+        ...opts,
+        headers: { "Content-Type": "application/json", "x-admin-token": token, ...(opts.headers || {}) }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) throw new Error(data.error || ("HTTP " + res.status));
+      return data;
+    }
+
+    async function refreshUpdaterStatus() {
+      try {
+        const s = await updaterFetch("/api/updater/status");
+        document.getElementById("updRuntime").textContent = `v${s.version} • Node ${s.nodeVersion} (${s.platform})`;
+        document.getElementById("updTrigger").textContent = s.passengerTriggerExists
+          ? "✓ tmp/restart.txt (Active)"
+          : "✓ tmp/restart.txt (Passenger Ready)";
+        document.getElementById("updRollback").textContent = s.backups?.length
+          ? `${s.backups.length} backup(s) • Latest: ${s.backups[0].id}`
+          : "Auto-created before hot-swap";
+        document.getElementById("updDataStats").textContent = `${s.ordersCount} orders • ${s.productsCount} products preserved`;
+        document.getElementById("updRollbackBtn").style.display = s.backups?.length ? "inline-flex" : "none";
+        document.getElementById("updStagedText").textContent = s.stagedPackage
+          ? `Staged: ${s.stagedPackage.filename} (${Math.round(s.stagedPackage.sizeBytes / 1024)} KB)`
+          : "No staged package currently in queue.";
+        showToast("Updater status synced.");
+      } catch (err) {
+        document.getElementById("updRuntime").textContent = "Offline / Not configured";
+        showToast("Updater: " + err.message);
+      }
+    }
+
+    async function takeUpdaterSnapshot() {
+      try {
+        const r = await updaterFetch("/api/updater/snapshot", { method: "POST", body: "{}" });
+        showToast(`Snapshot saved: ${r.file} (${r.ordersCount} orders, ${r.productsCount} products)`);
+        refreshUpdaterStatus();
+      } catch (err) {
+        showToast("Snapshot failed: " + err.message);
+      }
+    }
+
+    async function downloadReleasePackage() {
+      try {
+        const { base, token } = getUpdaterConfig();
+        const label = encodeURIComponent((document.getElementById("updReleaseLabel").value || "").trim());
+        const res = await fetch(`${base}/api/updater/package?label=${label}`, {
+          headers: { "x-admin-token": token }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || ("HTTP " + res.status));
+        }
+        const blob = await res.blob();
+        const u = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = u;
+        a.download = `gtv-store-backend-${label || "release"}.zip`;
+        a.click();
+        URL.revokeObjectURL(u);
+        showToast("Clean release package downloaded!");
+      } catch (err) {
+        showToast("Package build failed: " + err.message);
+      }
+    }
+
+    function handleUpdaterZipFile(file) {
+      if (!file) return;
+      if (file.size > 25 * 1024 * 1024) {
+        showToast("Update .zip exceeds 25 MB limit.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          document.getElementById("updStagedText").textContent = `Uploading ${file.name}...`;
+          const label = (document.getElementById("updReleaseLabel").value || "").trim();
+          const r = await updaterFetch("/api/updater/upload", {
+            method: "POST",
+            body: JSON.stringify({ filename: file.name, base64: e.target.result, label })
+          });
+          document.getElementById("updStagedText").textContent = `✓ Staged: ${r.staged.filename} (${Math.round(r.staged.sizeBytes / 1024)} KB)`;
+          showToast("Update package staged & verified!");
+        } catch (err) {
+          document.getElementById("updStagedText").textContent = "Upload failed: " + err.message;
+          showToast("Upload failed: " + err.message);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function deployHotSwap() {
+      if (!confirm("Deploy staged update now? A pre-swap rollback backup will be created and all live orders/products/assets will be preserved.")) return;
+      const btn = document.getElementById("updDeployBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Syntax Checking & Hot-Swapping...";
+      try {
+        const r = await updaterFetch("/api/updater/deploy", { method: "POST", body: "{}" });
+        document.getElementById("updResultMsg").textContent =
+          `✓ Deployed ${r.deployedCount} files • Syntax OK (${r.syntaxCheckedFiles.length} JS) • Triggered ${r.restartFile}`;
+        showToast("Zero-downtime hot-swap complete!");
+        refreshUpdaterStatus();
+      } catch (err) {
+        document.getElementById("updResultMsg").textContent = "Deploy aborted: " + err.message;
+        showToast("Deploy aborted: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ Deploy Zero-Downtime Hot-Swap Now";
+      }
+    }
+
+    async function rollbackLastSwap() {
+      if (!confirm("Rollback code to the latest pre-swap backup?")) return;
+      try {
+        const r = await updaterFetch("/api/updater/rollback", { method: "POST", body: "{}" });
+        document.getElementById("updResultMsg").textContent = `↩ Rolled back from ${r.restoredFrom} (${r.restoredCount} files)`;
+        showToast("Rollback complete & reload triggered!");
+        refreshUpdaterStatus();
+      } catch (err) {
+        showToast("Rollback failed: " + err.message);
+      }
+    }
+
+    initLockUI();
+
+    /* ============ SECTION 7: HOME PAGE EDITOR (index.html) ============ */
+    let activeHpSection = "seo";
+    let lastFocusedHpInput = null;
+
+    const HP_SECTIONS = [
+      { id: "seo", label: "SEO, GA4 & Header" },
+      { id: "hero", label: "Hero" },
+      { id: "marquee", label: "Marquee" },
+      { id: "popup", label: "Pop-up Banner" },
+      { id: "about", label: "Overview & Stats" },
+      { id: "heritage", label: "Heritage" },
+      { id: "sectors", label: "Sectors" },
+      { id: "engines", label: "Architecture" },
+      { id: "director", label: "Director" },
+      { id: "capabilities", label: "Capabilities" },
+      { id: "timeline", label: "5-Day Launch" },
+      { id: "shopHeader", label: "Store Header" },
+      { id: "contactFooter", label: "Contact & Footer" }
+    ];
+
+    function ensureSiteContent() {
+      if (!settings) return JSON.parse(JSON.stringify(DEFAULT_SITE_CONTENT));
+      const base = JSON.parse(JSON.stringify(DEFAULT_SITE_CONTENT));
+      const cur = settings.siteContent || {};
+      const merged = {};
+      Object.keys(base).forEach(k => {
+        if (Array.isArray(base[k])) merged[k] = Array.isArray(cur[k]) ? cur[k] : base[k];
+        else if (typeof base[k] === "object" && base[k] !== null) merged[k] = { ...base[k], ...(cur[k] || {}) };
+        else merged[k] = cur[k] !== undefined ? cur[k] : base[k];
+      });
+      settings.siteContent = merged;
+      return merged;
+    }
+
+    function insertInlineLinkOnFocusedField() {
+      const el = lastFocusedHpInput || document.activeElement;
+      if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") || (el.type && !["text", "textarea"].includes(el.type))) {
+        showToast("Click inside a text box or textarea and highlight the word(s) to link.");
+        return;
+      }
+      const start = el.selectionStart ?? 0;
+      const end = el.selectionEnd ?? 0;
+      const selected = el.value.slice(start, end);
+      const word = selected || prompt("Enter the word or phrase to display as a link:");
+      if (!word) return;
+      const url = prompt(`Enter URL for "${word}" (e.g. https://nexus.gtvlanka.lk, https://gtvlanka.lk, mailto:..., or #contact):`, "https://");
+      if (!url) return;
+      const linkSyntax = `[${word}](${url.trim()})`;
+      el.value = el.value.slice(0, start) + linkSyntax + el.value.slice(end);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.focus();
+      showToast(`Linked "${word}" → ${url.trim()}`);
+    }
+
+    function compressImageForVault(file, maxDim, cb) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL("image/jpeg", 0.84));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function hpField(label, val, onChange, opts = {}) {
+      const wrap = document.createElement("div");
+      wrap.className = "field" + (opts.full ? " full" : "");
+      const lbl = document.createElement("label");
+      lbl.textContent = label;
+      wrap.appendChild(lbl);
+
+      if (opts.type === "textarea") {
+        const ta = document.createElement("textarea");
+        ta.rows = opts.rows || 3;
+        ta.value = val ?? "";
+        ta.addEventListener("focus", () => { lastFocusedHpInput = ta; });
+        ta.addEventListener("input", e => onChange(e.target.value));
+        wrap.appendChild(ta);
+      } else if (opts.type === "image") {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; gap:6px; align-items:center;";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.style.flex = "1";
+        inp.value = val ?? "";
+        inp.placeholder = "assets/... or https://...";
+        inp.addEventListener("input", e => onChange(e.target.value));
+        const lblUp = document.createElement("label");
+        lblUp.className = "btn";
+        lblUp.style.cssText = "cursor:pointer; white-space:nowrap; padding:8px 10px;";
+        lblUp.textContent = "🖼 Upload";
+        const fileInp = document.createElement("input");
+        fileInp.type = "file";
+        fileInp.accept = "image/*";
+        fileInp.style.display = "none";
+        fileInp.addEventListener("change", e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          compressImageForVault(f, opts.maxDim || 1200, dataUrl => {
+            inp.value = dataUrl;
+            onChange(dataUrl);
+            showToast("Image compressed & loaded!");
+          });
+          e.target.value = "";
+        });
+        lblUp.appendChild(fileInp);
+        row.appendChild(inp);
+        row.appendChild(lblUp);
+        wrap.appendChild(row);
+      } else if (opts.type === "color") {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; gap:8px; align-items:center;";
+        const col = document.createElement("input");
+        col.type = "color";
+        col.value = /^#[0-9a-f]{6}$/i.test(String(val || "")) ? val : "#0a0a0a";
+        col.style.cssText = "width:44px; height:38px; padding:2px; border-radius:8px; border:1px solid var(--border); background:var(--surface-soft); cursor:pointer;";
+        const txt = document.createElement("input");
+        txt.type = "text";
+        txt.style.flex = "1";
+        txt.value = val ?? "#0a0a0a";
+        col.addEventListener("input", e => { txt.value = e.target.value; onChange(e.target.value); });
+        txt.addEventListener("input", e => {
+          onChange(e.target.value);
+          if (/^#[0-9a-f]{6}$/i.test(e.target.value)) col.value = e.target.value;
+        });
+        row.appendChild(col);
+        row.appendChild(txt);
+        wrap.appendChild(row);
+      } else if (opts.type === "range") {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; gap:10px; align-items:center;";
+        const rng = document.createElement("input");
+        rng.type = "range";
+        rng.min = opts.min ?? 0;
+        rng.max = opts.max ?? 100;
+        rng.value = Number(val ?? 50);
+        rng.style.cssText = "flex:1; accent-color:var(--gold); cursor:pointer;";
+        const badge = document.createElement("span");
+        badge.style.cssText = "min-width:44px; text-align:right; font-size:12.5px; font-weight:700; color:var(--gold);";
+        badge.textContent = `${rng.value}%`;
+        rng.addEventListener("input", e => {
+          badge.textContent = `${e.target.value}%`;
+          onChange(Number(e.target.value));
+        });
+        row.appendChild(rng);
+        row.appendChild(badge);
+        wrap.appendChild(row);
+      } else {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = val ?? "";
+        inp.addEventListener("focus", () => { lastFocusedHpInput = inp; });
+        inp.addEventListener("input", e => onChange(e.target.value));
+        wrap.appendChild(inp);
+      }
+      return wrap;
+    }
+
+    function hpGrid(cols, children) {
+      const g = document.createElement("div");
+      g.className = cols === 2 ? "form-grid-2" : "form-grid";
+      children.forEach(c => g.appendChild(c));
+      return g;
+    }
+
+    function hpCard(title, bodyEl) {
+      const c = document.createElement("div");
+      c.className = "hp-subcard";
+      if (title) {
+        const h = document.createElement("h3");
+        h.textContent = title;
+        c.appendChild(h);
+      }
+      c.appendChild(bodyEl);
+      return c;
+    }
+
+    function renderHomePageEditor() {
+      const tabsEl = document.getElementById("hpSectionTabs");
+      const fieldsEl = document.getElementById("hpSectionFields");
+      if (!tabsEl || !fieldsEl || !settings) return;
+      const sc = ensureSiteContent();
+
+      tabsEl.textContent = "";
+      HP_SECTIONS.forEach(sec => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "hp-tab" + (activeHpSection === sec.id ? " active" : "");
+        b.textContent = sec.label;
+        b.addEventListener("click", () => { activeHpSection = sec.id; renderHomePageEditor(); });
+        tabsEl.appendChild(b);
+      });
+
+      fieldsEl.textContent = "";
+
+      if (activeHpSection === "seo") {
+        fieldsEl.appendChild(hpCard("Domains & SEO Metadata", hpGrid(3, [
+          hpField("Primary Domain", sc.seo.primaryDomain, v => sc.seo.primaryDomain = v),
+          hpField("Nexus Subdomain", sc.seo.nexusDomain, v => sc.seo.nexusDomain = v),
+          hpField("Canonical URL", sc.seo.canonicalUrl || "https://nexus.gtvlanka.lk/", v => sc.seo.canonicalUrl = v),
+          hpField("Favicon / Touch Icon", sc.seo.favicon, v => sc.seo.favicon = v, { type: "image", maxDim: 256 }),
+          hpField("Page <title>", sc.seo.title, v => sc.seo.title = v, { full: true }),
+          hpField("Meta Description", sc.seo.description, v => sc.seo.description = v, { type: "textarea", rows: 2, full: true }),
+          hpField("OG Share Image URL", sc.seo.ogImage, v => sc.seo.ogImage = v, { full: true })
+        ])));
+        const gaWrap = document.createElement("div");
+        gaWrap.appendChild(hpGrid(2, [
+          hpField("GA4 Measurement ID (G-XXXXXXXXXX)", sc.seo.gaMeasurementId || "", v => sc.seo.gaMeasurementId = v.trim().toUpperCase()),
+          hpField("Google Search Console Token", sc.seo.gscVerificationToken || "", v => sc.seo.gscVerificationToken = v.trim()),
+          hpField("GTM Container ID (GTM-XXXXXXX)", sc.seo.gtmContainerId || "", v => sc.seo.gtmContainerId = v.trim().toUpperCase()),
+          hpField("Meta Pixel ID", sc.seo.metaPixelId || "", v => sc.seo.metaPixelId = v.trim()),
+          hpField("Facebook Page ID (optional)", sc.seo.metaPageId || "", v => sc.seo.metaPageId = v.trim())
+        ]));
+        const gaChecks = document.createElement("div");
+        gaChecks.className = "hp-check-grid";
+        gaChecks.style.marginTop = "10px";
+        [
+          { label: "Enable GA4 Tracking", val: Boolean(sc.seo.gaTrackingEnabled), set: v => sc.seo.gaTrackingEnabled = v },
+          { label: "Enable GA4 E-Commerce (#shop)", val: sc.seo.gaEcommerceEnabled !== false, set: v => sc.seo.gaEcommerceEnabled = v }
+        ].forEach(item => {
+          const lbl = document.createElement("label");
+          lbl.className = "hp-check-item";
+          const sp = document.createElement("span");
+          sp.textContent = item.label;
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = item.val;
+          cb.addEventListener("change", e => item.set(e.target.checked));
+          lbl.appendChild(sp);
+          lbl.appendChild(cb);
+          gaChecks.appendChild(lbl);
+        });
+        gaWrap.appendChild(gaChecks);
+        fieldsEl.appendChild(hpCard("🔍 GA4, Search Console, GTM & Meta Pixel", gaWrap));
+        fieldsEl.appendChild(hpCard("Header, Logo & CTA", hpGrid(3, [
+          hpField("Header Logo Image", sc.header.logoUrl, v => sc.header.logoUrl = v, { type: "image", maxDim: 256 }),
+          hpField("Brand Prefix", sc.header.brandPrefix, v => sc.header.brandPrefix = v),
+          hpField("Brand Gold Accent", sc.header.brandAccent, v => sc.header.brandAccent = v),
+          hpField("Header CTA Button Text", sc.header.ctaText, v => sc.header.ctaText = v),
+          hpField("Header CTA Link", sc.header.ctaHref, v => sc.header.ctaHref = v)
+        ])));
+        const navWrap = document.createElement("div");
+        sc.header.navLinks.forEach((nl, idx) => {
+          navWrap.appendChild(hpGrid(2, [
+            hpField(`Nav Link ${idx + 1} Label`, nl.label, v => nl.label = v),
+            hpField(`Nav Link ${idx + 1} Href`, nl.href, v => nl.href = v)
+          ]));
+        });
+        fieldsEl.appendChild(hpCard("Top Navigation Links", navWrap));
+      } else if (activeHpSection === "hero") {
+        fieldsEl.appendChild(hpCard("Hero Text & CTAs", hpGrid(3, [
+          hpField("Eyebrow Tags (comma-separated)", (sc.hero.eyebrowItems || []).join(", "), v => sc.hero.eyebrowItems = v.split(",").map(s => s.trim()).filter(Boolean), { full: true }),
+          hpField("Main Hero Title", sc.hero.title, v => sc.hero.title = v),
+          hpField("Title Badge", sc.hero.badge, v => sc.hero.badge = v),
+          hpField("Hero Sub-Line 1 (Division / Company)", sc.hero.subline1, v => sc.hero.subline1 = v, { full: true }),
+          hpField("Hero Sub-Line 2 (Domains / Reg)", sc.hero.subline2, v => sc.hero.subline2 = v, { full: true }),
+          hpField("Tagline (Italic Quote)", sc.hero.tagline, v => sc.hero.tagline = v, { full: true }),
+          hpField("Hero Description", sc.hero.desc, v => sc.hero.desc = v, { type: "textarea", rows: 3, full: true }),
+          hpField("Primary Button Text", sc.hero.primaryBtnText, v => sc.hero.primaryBtnText = v),
+          hpField("Primary Button Link", sc.hero.primaryBtnHref, v => sc.hero.primaryBtnHref = v),
+          hpField("Store Link Text", sc.hero.storeBtnText, v => sc.hero.storeBtnText = v),
+          hpField("Store Link Href", sc.hero.storeBtnHref, v => sc.hero.storeBtnHref = v),
+          hpField("Secondary Link Text", sc.hero.secondaryBtnText, v => sc.hero.secondaryBtnText = v),
+          hpField("Secondary Link Href", sc.hero.secondaryBtnHref, v => sc.hero.secondaryBtnHref = v)
+        ])));
+        fieldsEl.appendChild(hpCard("Hero Right Visual Card", hpGrid(3, [
+          hpField("Top-Right Corner Label", sc.hero.visualCornerTop, v => sc.hero.visualCornerTop = v),
+          hpField("Card Logo Image", sc.hero.visualLogoUrl, v => sc.hero.visualLogoUrl = v, { type: "image", maxDim: 600 }),
+          hpField("Card Subtitle", sc.hero.visualSub, v => sc.hero.visualSub = v),
+          hpField("Card Quote", sc.hero.visualMeta, v => sc.hero.visualMeta = v, { full: true }),
+          hpField("Pills (comma-separated)", (sc.hero.visualPills || []).join(", "), v => sc.hero.visualPills = v.split(",").map(s => s.trim()).filter(Boolean), { full: true }),
+          hpField("Bottom-Left Corner Label", sc.hero.visualCornerBottom, v => sc.hero.visualCornerBottom = v)
+        ])));
+      } else if (activeHpSection === "marquee") {
+        if (!Array.isArray(sc.marqueeItems)) {
+          sc.marqueeItems = (sc.marquee || []).map(t => ({ text: t, active: true }));
+        }
+        const mWrap = document.createElement("div");
+        const mGrid = document.createElement("div");
+        mGrid.className = "hp-check-grid";
+        mGrid.style.marginBottom = "12px";
+        sc.marqueeItems.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "hp-check-item";
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = item.text;
+          inp.style.cssText = "flex:1; background:transparent; border:none; color:var(--text); font-size:12.5px; outline:none;";
+          inp.addEventListener("input", e => { item.text = e.target.value; });
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = item.active !== false;
+          cb.title = "Show in marquee";
+          cb.addEventListener("change", e => { item.active = e.target.checked; });
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn danger";
+          del.style.cssText = "padding:3px 7px; font-size:11px;";
+          del.textContent = "✕";
+          del.addEventListener("click", () => { sc.marqueeItems.splice(idx, 1); renderHomePageEditor(); });
+          row.appendChild(inp);
+          row.appendChild(cb);
+          row.appendChild(del);
+          mGrid.appendChild(row);
+        });
+        mWrap.appendChild(mGrid);
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "btn";
+        addBtn.textContent = "+ Add Marquee Item";
+        addBtn.addEventListener("click", () => {
+          sc.marqueeItems.push({ text: "New Highlight", active: true });
+          renderHomePageEditor();
+        });
+        mWrap.appendChild(addBtn);
+        fieldsEl.appendChild(hpCard("Marquee Ticker Toggles", mWrap));
+      } else if (activeHpSection === "popup") {
+        const pb = sc.popupBanner;
+        const topChecks = document.createElement("div");
+        topChecks.className = "hp-check-grid";
+        topChecks.style.marginBottom = "12px";
+        const enLbl = document.createElement("label");
+        enLbl.className = "hp-check-item";
+        enLbl.innerHTML = "<span><strong>Master Pop-Up Banner Enabled</strong></span>";
+        const enCb = document.createElement("input");
+        enCb.type = "checkbox";
+        enCb.checked = Boolean(pb.enabled);
+        enCb.addEventListener("change", e => { pb.enabled = e.target.checked; });
+        enLbl.appendChild(enCb);
+        topChecks.appendChild(enLbl);
+        fieldsEl.appendChild(hpCard("📢 Pop-up Banner & Placement Matrix", topChecks));
+
+        const secChecks = document.createElement("div");
+        secChecks.className = "hp-check-grid";
+        [
+          { key: "hero", label: "Hero Section (#top)" },
+          { key: "engines", label: "Architecture (#engines)" },
+          { key: "capabilities", label: "Capabilities (#capabilities)" },
+          { key: "shop", label: "Software Store (#shop)" },
+          { key: "contact", label: "Contact Footer (#contact)" }
+        ].forEach(s => {
+          const lbl = document.createElement("label");
+          lbl.className = "hp-check-item";
+          const sp = document.createElement("span");
+          sp.textContent = s.label;
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = Boolean(pb.sections?.[s.key]);
+          cb.addEventListener("change", e => {
+            if (!pb.sections) pb.sections = {};
+            pb.sections[s.key] = e.target.checked;
+          });
+          lbl.appendChild(sp);
+          lbl.appendChild(cb);
+          secChecks.appendChild(lbl);
+        });
+        fieldsEl.appendChild(hpCard("Target Sections", secChecks));
+
+        const freqField = document.createElement("div");
+        freqField.className = "field";
+        freqField.innerHTML = "<label>Frequency Mode</label>";
+        const freqSel = document.createElement("select");
+        [
+          { v: "ONCE_PER_SESSION", t: "Once Per Session" },
+          { v: "ONCE_PER_24H", t: "Once Per 24 Hours" },
+          { v: "ALWAYS", t: "Always on Trigger" }
+        ].forEach(o => {
+          const opt = new Option(o.t, o.v);
+          if (pb.frequencyMode === o.v) opt.selected = true;
+          freqSel.appendChild(opt);
+        });
+        freqSel.addEventListener("change", e => { pb.frequencyMode = e.target.value; });
+        freqField.appendChild(freqSel);
+
+        const bodyGrid = hpGrid(2, [
+          hpField("Eyebrow Badge", pb.eyebrow, v => pb.eyebrow = v),
+          hpField("Banner Headline", pb.headline, v => pb.headline = v),
+          hpField("Promo Code (optional)", pb.promoCode, v => pb.promoCode = v),
+          freqField,
+          hpField("CTA Button Label", pb.ctaLabel, v => pb.ctaLabel = v),
+          hpField("CTA Target Link / #Anchor", pb.ctaHref, v => pb.ctaHref = v),
+          hpField("Scroll Trigger Depth (%)", pb.scrollTriggerPct ?? 35, v => pb.scrollTriggerPct = v, { type: "range", min: 5, max: 90 }),
+          hpField("Display Delay After Trigger (sec)", pb.displayDelaySec ?? 4, v => pb.displayDelaySec = v, { type: "range", min: 0, max: 30 }),
+          hpField("Banner Image (optional)", pb.imageUrl || "", v => pb.imageUrl = v, { type: "image", maxDim: 900, full: true }),
+          hpField("Promotional Message", pb.bodyText, v => pb.bodyText = v, { type: "textarea", rows: 3, full: true })
+        ]);
+        fieldsEl.appendChild(hpCard("Pop-up Content & Trigger Rules", bodyGrid));
+      } else if (activeHpSection === "about") {
+        fieldsEl.appendChild(hpCard("Operational Overview (#about)", hpGrid(2, [
+          hpField("Eyebrow", sc.about.eyebrow, v => sc.about.eyebrow = v),
+          hpField("Section Title (*italic*)", sc.about.title, v => sc.about.title = v),
+          hpField("Pull Quote", sc.about.pullQuote, v => sc.about.pullQuote = v, { type: "textarea", rows: 2, full: true }),
+          hpField("Paragraph 1", sc.about.p1, v => sc.about.p1 = v, { type: "textarea", rows: 3, full: true }),
+          hpField("Paragraph 2", sc.about.p2, v => sc.about.p2 = v, { type: "textarea", rows: 3, full: true }),
+          hpField("Right-Side Visual Photo", sc.about.imageUrl, v => sc.about.imageUrl = v, { type: "image", maxDim: 1200, full: true })
+        ])));
+        const stWrap = document.createElement("div");
+        sc.stats.forEach((st, idx) => {
+          stWrap.appendChild(hpGrid(2, [
+            hpField(`Stat ${idx + 1} Number`, st.num, v => st.num = v),
+            hpField(`Stat ${idx + 1} Label`, st.label, v => st.label = v)
+          ]));
+        });
+        fieldsEl.appendChild(hpCard("4-Column Stats Bar", stWrap));
+      } else if (activeHpSection === "heritage") {
+        fieldsEl.appendChild(hpCard("Parentage & Heritage (#heritage)", hpGrid(2, [
+          hpField("Eyebrow", sc.heritage.eyebrow, v => sc.heritage.eyebrow = v),
+          hpField("Title (*italic*)", sc.heritage.title, v => sc.heritage.title = v),
+          hpField("Paragraph 1", sc.heritage.p1, v => sc.heritage.p1 = v, { type: "textarea", rows: 3, full: true }),
+          hpField("Paragraph 2", sc.heritage.p2, v => sc.heritage.p2 = v, { type: "textarea", rows: 3, full: true }),
+          hpField("Registration Code", sc.heritage.certCode, v => sc.heritage.certCode = v),
+          hpField("Certificate Title", sc.heritage.certTitle, v => sc.heritage.certTitle = v),
+          hpField("Certificate Details", sc.heritage.certText, v => sc.heritage.certText = v, { type: "textarea", rows: 2, full: true })
+        ])));
+      } else if (activeHpSection === "sectors") {
+        fieldsEl.appendChild(hpCard("Sectors Header", hpGrid(2, [
+          hpField("Eyebrow", sc.sectors.eyebrow, v => sc.sectors.eyebrow = v),
+          hpField("Title", sc.sectors.title, v => sc.sectors.title = v),
+          hpField("Subtitle", sc.sectors.subtitle, v => sc.sectors.subtitle = v, { type: "textarea", rows: 2, full: true })
+        ])));
+        sc.sectors.cards.forEach((card, idx) => {
+          fieldsEl.appendChild(hpCard(`Sector ${card.num || idx + 1}`, hpGrid(2, [
+            hpField("Number", card.num, v => card.num = v),
+            hpField("Sector Title", card.name, v => card.name = v),
+            hpField("Description", card.desc, v => card.desc = v, { type: "textarea", rows: 2, full: true })
+          ])));
+        });
+        fieldsEl.appendChild(hpCard("Bottom Highlight Blocks", hpGrid(2, [
+          hpField("Left Block Title", sc.sectors.extraLeftTitle, v => sc.sectors.extraLeftTitle = v),
+          hpField("Right Block Title", sc.sectors.extraRightTitle, v => sc.sectors.extraRightTitle = v),
+          hpField("Left Block Text", sc.sectors.extraLeftBody, v => sc.sectors.extraLeftBody = v, { type: "textarea", rows: 3 }),
+          hpField("Right Block Text", sc.sectors.extraRightBody, v => sc.sectors.extraRightBody = v, { type: "textarea", rows: 3 })
+        ])));
+      } else if (activeHpSection === "engines") {
+        fieldsEl.appendChild(hpCard("Architecture Header", hpGrid(2, [
+          hpField("Eyebrow", sc.engines.eyebrow, v => sc.engines.eyebrow = v),
+          hpField("Title (*italic*)", sc.engines.title, v => sc.engines.title = v),
+          hpField("Subtitle", sc.engines.subtitle, v => sc.engines.subtitle = v, { type: "textarea", rows: 2, full: true })
+        ])));
+        ["engine1", "engine2"].forEach((key, i) => {
+          const eng = sc.engines[key];
+          fieldsEl.appendChild(hpCard(`Core Engine 0${i + 1}`, hpGrid(2, [
+            hpField("Section Image", eng.imageUrl || "", v => eng.imageUrl = v, { type: "image", maxDim: 1200, full: true }),
+            hpField("Overlay Color", eng.overlayColor || "#0a0a0a", v => eng.overlayColor = v, { type: "color" }),
+            hpField("Overlay Opacity (%)", eng.overlayOpacity ?? 35, v => eng.overlayOpacity = v, { type: "range", min: 0, max: 100 }),
+            hpField("Photo Opacity (%)", eng.photoOpacity ?? 55, v => eng.photoOpacity = v, { type: "range", min: 0, max: 100, full: true }),
+            hpField("Visual Box Title", eng.visualName, v => eng.visualName = v),
+            hpField("Visual Box Tag", eng.visualTag, v => eng.visualTag = v),
+            hpField("Section Label", eng.label, v => eng.label = v),
+            hpField("Engine Title (*italic*)", eng.title, v => eng.title = v),
+            hpField("Description", eng.desc, v => eng.desc = v, { type: "textarea", rows: 3, full: true }),
+            hpField("Feature Bullets (one per line)", (eng.bullets || []).join("\n"), v => eng.bullets = v.split("\n").map(s => s.trim()).filter(Boolean), { type: "textarea", rows: 6, full: true })
+          ])));
+        });
+      } else if (activeHpSection === "director") {
+        fieldsEl.appendChild(hpCard("Founder & Director (#director)", hpGrid(2, [
+          hpField("Portrait Photo", sc.director.portraitUrl, v => sc.director.portraitUrl = v, { type: "image", maxDim: 1000, full: true }),
+          hpField("Overlay Color", sc.director.overlayColor || "#0a0a0a", v => sc.director.overlayColor = v, { type: "color" }),
+          hpField("Overlay Opacity (%)", sc.director.overlayOpacity ?? 25, v => sc.director.overlayOpacity = v, { type: "range", min: 0, max: 100 }),
+          hpField("Portrait Photo Opacity (%)", sc.director.photoOpacity ?? 60, v => sc.director.photoOpacity = v, { type: "range", min: 0, max: 100, full: true }),
+          hpField("Eyebrow", sc.director.eyebrow, v => sc.director.eyebrow = v),
+          hpField("Section Title (*italic*)", sc.director.title, v => sc.director.title = v),
+          hpField("Quote", sc.director.quote, v => sc.director.quote = v, { type: "textarea", rows: 2, full: true }),
+          hpField("Bio Paragraph 1", sc.director.p1, v => sc.director.p1 = v, { type: "textarea", rows: 3, full: true }),
+          hpField("Bio Paragraph 2", sc.director.p2, v => sc.director.p2 = v, { type: "textarea", rows: 3, full: true }),
+          hpField("Director Name", sc.director.name, v => sc.director.name = v),
+          hpField("Director Role", sc.director.role, v => sc.director.role = v),
+          hpField("Profile Link Text", sc.director.profileBtnText, v => sc.director.profileBtnText = v),
+          hpField("Profile Link URL", sc.director.profileBtnUrl, v => sc.director.profileBtnUrl = v)
+        ])));
+      } else if (activeHpSection === "capabilities") {
+        fieldsEl.appendChild(hpCard("Capabilities Header", hpGrid(2, [
+          hpField("Eyebrow", sc.capabilities.eyebrow, v => sc.capabilities.eyebrow = v),
+          hpField("Title", sc.capabilities.title, v => sc.capabilities.title = v),
+          hpField("Subtitle", sc.capabilities.subtitle, v => sc.capabilities.subtitle = v, { type: "textarea", rows: 2, full: true })
+        ])));
+        sc.capabilities.cards.forEach((c, idx) => {
+          fieldsEl.appendChild(hpCard(`Capability ${c.num || idx + 1}`, hpGrid(2, [
+            hpField("Number", c.num, v => c.num = v),
+            hpField("Title", c.name, v => c.name = v),
+            hpField("Description", c.desc, v => c.desc = v, { type: "textarea", rows: 2, full: true }),
+            hpField("Includes / Tags", c.tags, v => c.tags = v, { full: true })
+          ])));
+        });
+        fieldsEl.appendChild(hpCard("Capability 08 CTA Block", hpGrid(2, [
+          hpField("Number", sc.capabilities.ctaNum, v => sc.capabilities.ctaNum = v),
+          hpField("Title", sc.capabilities.ctaTitle, v => sc.capabilities.ctaTitle = v),
+          hpField("Description", sc.capabilities.ctaDesc, v => sc.capabilities.ctaDesc = v, { type: "textarea", rows: 2, full: true }),
+          hpField("Button Text", sc.capabilities.ctaBtnText, v => sc.capabilities.ctaBtnText = v),
+          hpField("Button URL", sc.capabilities.ctaBtnUrl, v => sc.capabilities.ctaBtnUrl = v)
+        ])));
+      } else if (activeHpSection === "timeline") {
+        fieldsEl.appendChild(hpCard("5-Day Launch Intro", hpGrid(2, [
+          hpField("Eyebrow", sc.timeline.eyebrow, v => sc.timeline.eyebrow = v),
+          hpField("Title (*italic*)", sc.timeline.title, v => sc.timeline.title = v),
+          hpField("Paragraph 1", sc.timeline.p1, v => sc.timeline.p1 = v, { type: "textarea", rows: 2, full: true }),
+          hpField("Paragraph 2", sc.timeline.p2, v => sc.timeline.p2 = v, { type: "textarea", rows: 2, full: true })
+        ])));
+        sc.timeline.steps.forEach((st, idx) => {
+          fieldsEl.appendChild(hpCard(`Step 0${idx + 1}`, hpGrid(2, [
+            hpField("Step Title", st.title, v => st.title = v),
+            hpField("Day Tag", st.day, v => st.day = v),
+            hpField("Description", st.desc, v => st.desc = v, { type: "textarea", rows: 2, full: true })
+          ])));
+        });
+      } else if (activeHpSection === "shopHeader") {
+        fieldsEl.appendChild(hpCard("Embedded Store Header (#shop)", hpGrid(2, [
+          hpField("Eyebrow", sc.shopHeader.eyebrow, v => sc.shopHeader.eyebrow = v),
+          hpField("Title (*italic*)", sc.shopHeader.title, v => sc.shopHeader.title = v),
+          hpField("Subtitle", sc.shopHeader.subtitle, v => sc.shopHeader.subtitle = v, { type: "textarea", rows: 2, full: true }),
+          hpField("Standalone Store Link Text", sc.shopHeader.standaloneText, v => sc.shopHeader.standaloneText = v),
+          hpField("Standalone Store URL", sc.shopHeader.standaloneUrl, v => sc.shopHeader.standaloneUrl = v)
+        ])));
+      } else if (activeHpSection === "contactFooter") {
+        const cf = sc.contactFooter;
+        fieldsEl.appendChild(hpCard("Contact CTA Banner", hpGrid(2, [
+          hpField("Eyebrow", cf.eyebrow, v => cf.eyebrow = v),
+          hpField("Title (*gold*)", cf.title, v => cf.title = v),
+          hpField("Subtitle", cf.sub, v => cf.sub = v, { type: "textarea", rows: 2, full: true }),
+          hpField("WhatsApp Button Text", cf.waBtnText, v => cf.waBtnText = v),
+          hpField("WhatsApp Button URL", cf.waBtnUrl, v => cf.waBtnUrl = v),
+          hpField("Email Link Text", cf.emailText, v => cf.emailText = v),
+          hpField("Email Link URL", cf.emailUrl, v => cf.emailUrl = v),
+          hpField("Facebook Link Text", cf.fbText, v => cf.fbText = v),
+          hpField("Facebook Link URL", cf.fbUrl, v => cf.fbUrl = v)
+        ])));
+        fieldsEl.appendChild(hpCard("Footer Columns (Visit Us & Direct Contact)", hpGrid(2, [
+          hpField("Visit Column Title", cf.visitTitle, v => cf.visitTitle = v),
+          hpField("Direct Contact Title", cf.directTitle, v => cf.directTitle = v),
+          hpField("Address Line 1", cf.visitLine1, v => cf.visitLine1 = v),
+          hpField("Mobile Label", cf.mobileLabel, v => cf.mobileLabel = v),
+          hpField("Address Line 2", cf.visitLine2, v => cf.visitLine2 = v),
+          hpField("Mobile Href", cf.mobileHref, v => cf.mobileHref = v),
+          hpField("Address Line 3", cf.visitLine3, v => cf.visitLine3 = v),
+          hpField("Tel Label", cf.telLabel, v => cf.telLabel = v),
+          hpField("Email 1", cf.email1, v => cf.email1 = v),
+          hpField("Tel Href", cf.telHref, v => cf.telHref = v),
+          hpField("Email 2", cf.email2, v => cf.email2 = v)
+        ])));
+        const ecoWrap = document.createElement("div");
+        cf.ecoLinks.forEach((el, idx) => {
+          ecoWrap.appendChild(hpGrid(2, [
+            hpField(`Ecosystem Link ${idx + 1} Label`, el.label, v => el.label = v),
+            hpField(`Ecosystem Link ${idx + 1} URL`, el.url, v => el.url = v)
+          ]));
+        });
+        fieldsEl.appendChild(hpCard("Digital Ecosystem & Bottom Footer", ecoWrap));
+        fieldsEl.appendChild(hpCard("Footer Bottom Bar", hpGrid(2, [
+          hpField("Eco Column Title", cf.ecoTitle, v => cf.ecoTitle = v),
+          hpField("Registration Code", cf.regCode, v => cf.regCode = v),
+          hpField("Copyright Brand", cf.copyrightBrand, v => cf.copyrightBrand = v),
+          hpField("Copyright Suffix", cf.copyrightSuffix, v => cf.copyrightSuffix = v),
+          hpField("Right-Side Established Text", cf.establishedText, v => cf.establishedText = v, { full: true })
+        ])));
+      }
+    }
+
+    async function resetHomePageContent() {
+      if (!settings || !confirm("Reset all Home Page (index.html) content back to defaults?")) return;
+      settings.siteContent = JSON.parse(JSON.stringify(DEFAULT_SITE_CONTENT));
+      await persistEncryptedVault();
+      renderHomePageEditor();
+      showToast("Home Page content reset to defaults & saved!");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "vendor": "GTV Lanka Private Limited / GTV Lanka Digital Software Solutions",
+  "algorithm": "ECDSA P-256 (SHA-256)",
+  "publicJwk": {
+    "key_ops": ["verify"],
+    "ext": true,
+    "kty": "EC",
+    "x": "j97LYR-DgpqiGF-VHVFk6jIJbsaP6wc_GU4GAg3QTP8",
+    "y": "LppIn4JhAd9gol-eMcr_O9aDAjCqctE41z9XasRksck",
+    "crv": "P-256"
+  },
+  "instructions": "Issue signed keys in license-generator.html, paste them into your target component's licenses[] config, and verify with gtv-license-verifier.js.",
+  "licenses": []
+}
